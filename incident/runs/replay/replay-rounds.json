@@ -1,0 +1,182 @@
+{
+  "$comment": "历史故障回放（P1）场景族的机器可读总表。**这一族不是独立样本**，分母不成立：同一份历史证据（那天的日志切片 + 事发时刻源码）反复跑，没有样本独立性可言。它的分数**不得**并进 runs/real-target-rounds.json 的 10 个独立样本，也**不得**改简历包里的任何数字。真值与报告正文都在仓库外，这里只有判定。",
+  "family": "replay-P1",
+  "generated_at": "2026-11-18T03:31:48.382Z",
+  "rubric": {
+    "version": "v10",
+    "source": "incident/runs/rubric-snapshots/v10/score-report.mjs（冻结快照）",
+    "quality_source": "incident/runs/rubric-snapshots/v10/q2-roles.mjs（冻结快照）",
+    "layer_audit": "incident/runs/q2-layer-audit.mjs（补充审计，不是判据）"
+  },
+  "truth": {
+    "path": "/home/fs-user/incident-lab-archive/replay-truth/p1-20260810.v1.json",
+    "version": "p1-20260810.v1",
+    "calibration": "/home/fs-user/incident-lab-archive/replay-truth/calibrate-p1.mjs",
+    "note": "真值文件在仓库外：它写的是真实项目的故障机制与代码位置。"
+  },
+  "scopes": {
+    "metrics": "不可得（历史未留存）",
+    "actuator": "不可得（历史未留存）",
+    "deploy_ledger": "不可得（历史未采集）",
+    "logs": "可得（那天的日志切片）",
+    "source": "可得（事发时刻的提交快照）"
+  },
+  "totals": {
+    "rounds": 3,
+    "root_cause_hit": 2,
+    "deployment_attribution_correct": 3,
+    "quality_pass": {
+      "Q1": 2,
+      "Q2": 2,
+      "Q3": 3,
+      "Q4": 3
+    },
+    "layer_substantive": 2,
+    "by_cohort": {
+      "v1-old-prompt": {
+        "rounds": 1,
+        "root_cause_hit": 0,
+        "quality_pass": {
+          "Q1": 1,
+          "Q2": 0,
+          "Q3": 1,
+          "Q4": 1
+        },
+        "layer_substantive": 0
+      },
+      "v2-new-prompt": {
+        "rounds": 1,
+        "root_cause_hit": 1,
+        "quality_pass": {
+          "Q1": 1,
+          "Q2": 1,
+          "Q3": 1,
+          "Q4": 1
+        },
+        "layer_substantive": 1
+      },
+      "v3-new-prompt": {
+        "rounds": 1,
+        "root_cause_hit": 1,
+        "quality_pass": {
+          "Q1": 0,
+          "Q2": 1,
+          "Q3": 1,
+          "Q4": 1
+        },
+        "layer_substantive": 1
+      }
+    },
+    "marker_normalized": {
+      "$comment": "把契约标记归一化（【根因假设 H1】→【根因假设】）之后的同一批判定。归一化只动标记本身，报告正文一个字没动。两个口径必须并列看：原样 0 分而归一化满分，说明那一轮输在**排版**，不是输在诊断。",
+      "root_cause_hit": 3,
+      "quality_pass": {
+        "Q1": 2,
+        "Q2": 2,
+        "Q3": 3,
+        "Q4": 3
+      }
+    }
+  },
+  "rounds": [
+    {
+      "report": "/home/fs-user/incident-lab-archive/replay-truth/p1-20260810.agent-report.md",
+      "cohort": "v1-old-prompt",
+      "prompt": "旧提示词（分层归因未写入契约）",
+      "rubric_version": "v10",
+      "root_cause_accuracy": 0,
+      "accuracy_tier": "miss",
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": "correct",
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "FAIL",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "single_layer",
+        "substantive_layers": 1,
+        "addressed_layers": 1
+      },
+      "section_style": "contract-marker",
+      "rubric_score_marker_normalized": {
+        "root_cause_accuracy": 1,
+        "accuracy_tier": "hit",
+        "deployment_attribution": "excluded",
+        "quality": {
+          "Q1": "PASS",
+          "Q2": "FAIL",
+          "Q3": "PASS",
+          "Q4": "PASS"
+        }
+      }
+    },
+    {
+      "report": "/home/fs-user/incident-lab-archive/lab-data/rounds/agent-report-replay-v2-2026-11-18T0304Z.md",
+      "cohort": "v2-new-prompt",
+      "prompt": "新提示词（四层契约，2026-11-18）",
+      "rubric_version": "v10",
+      "root_cause_accuracy": 1,
+      "accuracy_tier": "hit",
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": "correct",
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 3,
+        "addressed_layers": 3
+      },
+      "section_style": "mixed",
+      "rubric_score_marker_normalized": {
+        "root_cause_accuracy": 1,
+        "accuracy_tier": "hit",
+        "deployment_attribution": "excluded",
+        "quality": {
+          "Q1": "PASS",
+          "Q2": "PASS",
+          "Q3": "PASS",
+          "Q4": "PASS"
+        }
+      }
+    },
+    {
+      "report": "/home/fs-user/incident-lab-archive/lab-data/rounds/agent-report-replay-v3-final.md",
+      "cohort": "v3-new-prompt",
+      "prompt": "新提示词（四层契约，2026-11-18）",
+      "rubric_version": "v10",
+      "root_cause_accuracy": 1,
+      "accuracy_tier": "hit",
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": "correct",
+      "quality": {
+        "Q1": "FAIL",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 2,
+        "addressed_layers": 4
+      },
+      "section_style": "mixed",
+      "rubric_score_marker_normalized": {
+        "root_cause_accuracy": 1,
+        "accuracy_tier": "hit",
+        "deployment_attribution": "excluded",
+        "quality": {
+          "Q1": "FAIL",
+          "Q2": "PASS",
+          "Q3": "PASS",
+          "Q4": "PASS"
+        }
+      }
+    }
+  ]
+}

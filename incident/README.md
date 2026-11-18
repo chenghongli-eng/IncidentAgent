@@ -91,6 +91,7 @@
 | [runs/replay/score-replay.mjs](runs/replay/score-replay.mjs)               | 回放场景族的打分入口：用**冻结快照**判据 + 分层实质审计，两把尺子并列                                                          |
 | [runs/replay/replay-control.mjs](runs/replay/replay-control.mjs)           | 回放族的负对照 + 漂移守卫（真值的 Q2 词表必须与冻结判据逐字相同）                                                               |
 | [runs/replay/build-replay-summary.mjs](runs/replay/build-replay-summary.mjs) | 把回放族的轮次结果汇成仓库内机器可读的总表 `runs/replay/replay-rounds.json`                                                    |
+| [runs/build-prompt-v2-summary.mjs](runs/build-prompt-v2-summary.mjs)   | 把 **prompt v2 队列**的轮次结果汇成台账 `runs/prompt-v2-rounds.json`（与 v1 总表**不合并**，规则见预注册）                             |
 | `runs/*-control.mjs`                                                       | 负对照：证明量具**认得出**也**认不得**                                                                                           |
 
 负对照不是形式主义。真实发生过一次：比例量具把 Prometheus 的返回形状认错了，

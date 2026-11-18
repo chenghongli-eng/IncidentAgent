@@ -58,6 +58,17 @@ if (!reports.length || !truthPath) {
 const truth = JSON.parse(readFileSync(truthPath, 'utf8'));
 
 /**
+ * 队列标签：哪些报告是旧提示词（v1），哪些是新提示词（v2）。
+ *
+ * 为什么要显式标注：这一族的两轮**不是同一个队列**——v1 是产品改动前跑的，
+ * v2 是改动后跑的。它们的分数可以并列对比，但**不得**合并成一个分母
+ * （那是两个队列，不是一组样本）。
+ */
+let labels = {};
+const labelsPath = arg('--labels', null);
+if (labelsPath) labels = JSON.parse(readFileSync(resolve(labelsPath), 'utf8'));
+
+/**
  * 契约标记归一化：只把 `【<字段名> <后缀>】` 改成 `【<字段名>】`。
  *
  * 刻意**窄**：只动契约标记本身，报告正文一个字都不动。
@@ -76,6 +87,8 @@ const rounds = reports.map((path) => {
   const q = (id) => asIs.quality.find((x) => x.id === id)?.result ?? null;
   return {
     report: path,
+    cohort: labels[path]?.cohort ?? null,
+    prompt: labels[path]?.prompt ?? null,
     rubric_version: asIs.rubric_version,
     root_cause_accuracy: asIs.root_cause_accuracy,
     accuracy_tier: asIs.accuracy_tier,
@@ -111,7 +124,7 @@ const summary = {
   family: 'replay-P1',
   generated_at: new Date().toISOString(),
   rubric: {
-    version: truth.fault_id ? 'v10' : null,
+    version: rounds[0]?.rubric_version ?? null,
     source: 'incident/runs/rubric-snapshots/v10/score-report.mjs（冻结快照）',
     quality_source: 'incident/runs/rubric-snapshots/v10/q2-roles.mjs（冻结快照）',
     layer_audit: 'incident/runs/q2-layer-audit.mjs（补充审计，不是判据）',
@@ -145,6 +158,50 @@ const summary = {
     layer_substantive: rounds.filter(
       (r) => r.layer_audit.verdict === 'layered',
     ).length,
+    by_cohort: Object.fromEntries(
+      [...new Set(rounds.map((r) => r.cohort ?? 'unlabeled'))].map((c) => {
+        const rs = rounds.filter((r) => (r.cohort ?? 'unlabeled') === c);
+        return [
+          c,
+          {
+            rounds: rs.length,
+            root_cause_hit: rs.filter((r) => r.accuracy_tier === 'hit').length,
+            quality_pass: {
+              Q1: rs.filter((r) => r.quality.Q1 === 'PASS').length,
+              Q2: rs.filter((r) => r.quality.Q2 === 'PASS').length,
+              Q3: rs.filter((r) => r.quality.Q3 === 'PASS').length,
+              Q4: rs.filter((r) => r.quality.Q4 === 'PASS').length,
+            },
+            layer_substantive: rs.filter(
+              (r) => r.layer_audit.verdict === 'layered',
+            ).length,
+          },
+        ];
+      }),
+    ),
+    marker_normalized: {
+      $comment:
+        '把契约标记归一化（【根因假设 H1】→【根因假设】）之后的同一批判定。' +
+        '归一化只动标记本身，报告正文一个字没动。两个口径必须并列看：' +
+        '原样 0 分而归一化满分，说明那一轮输在**排版**，不是输在诊断。',
+      root_cause_hit: rounds.filter(
+        (r) => r.rubric_score_marker_normalized.accuracy_tier === 'hit',
+      ).length,
+      quality_pass: {
+        Q1: rounds.filter(
+          (r) => r.rubric_score_marker_normalized.quality.Q1 === 'PASS',
+        ).length,
+        Q2: rounds.filter(
+          (r) => r.rubric_score_marker_normalized.quality.Q2 === 'PASS',
+        ).length,
+        Q3: rounds.filter(
+          (r) => r.rubric_score_marker_normalized.quality.Q3 === 'PASS',
+        ).length,
+        Q4: rounds.filter(
+          (r) => r.rubric_score_marker_normalized.quality.Q4 === 'PASS',
+        ).length,
+      },
+    },
   },
   rounds,
 };
