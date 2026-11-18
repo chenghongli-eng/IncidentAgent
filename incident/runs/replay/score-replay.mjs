@@ -57,7 +57,8 @@ export function scoreReplay(report, truth, meta = {}) {
 }
 
 const isMain =
-  process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+  process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const args = process.argv.slice(2);
   const reportPath = args[0];

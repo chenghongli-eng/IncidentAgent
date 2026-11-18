@@ -1,0 +1,376 @@
+{
+  "$comment": "prompt v2 队列台账：分层归因产品改动之后的重跑批次。判据冻结在 v10，改的是产品（提示词与技能契约）。计数规则见 runs/prompt-v2-preregistration.md：所有开跑的轮次都进分母，中止按 FAIL 计入。**这份台账不得并入** runs/real-target-rounds.json（v1 队列），也**不得**改简历包里的数字。",
+  "cohort": "prompt-v2",
+  "generated_at": "2026-11-18T04:49:36.631Z",
+  "rubric": {
+    "version": "v10",
+    "source": "incident/runs/rubric-snapshots/v10/score-report.mjs（冻结快照）",
+    "layer_audit": "incident/runs/q2-layer-audit.mjs（补充量具，不是判据）"
+  },
+  "product_change": {
+    "what": "报告契约与提示词里的「分层归因」改成四层（触发源/必要条件/放大条件/背景条件）",
+    "commits": ["0137079"],
+    "pre_registration": "incident/runs/prompt-v2-preregistration.md"
+  },
+  "scopes": {
+    "metrics": "可得（Prometheus）",
+    "actuator": "可得（/actuator）",
+    "deploy_ledger": "可得（发布台账）",
+    "logs": "可得（运行实例的日志目录）",
+    "source": "可得（源码快照）"
+  },
+  "totals": {
+    "rounds_attempted": 9,
+    "rounds_comparable": 6,
+    "rounds_excluded_incomplete_surface": 1,
+    "rounds_aborted": 2,
+    "rounds_completed": 7,
+    "independent_samples": 6,
+    "channel_audit_clean": 2,
+    "root_cause_hit": 5,
+    "root_cause_accuracy": 0.917,
+    "deployment_attribution_correct": 6,
+    "quality_pass": {
+      "Q1": 6,
+      "Q2": 6,
+      "Q3": 6,
+      "Q4": 6
+    },
+    "layer_substantive": 6,
+    "all_attempts_totals": {
+      "rounds_attempted": 9,
+      "root_cause_hit": 6,
+      "root_cause_accuracy": 0.722,
+      "deployment_attribution_correct": 7,
+      "quality_pass": {
+        "Q1": 7,
+        "Q2": 7,
+        "Q3": 7,
+        "Q4": 7
+      },
+      "layer_substantive": 7
+    }
+  },
+  "by_arm": {
+    "R1": {
+      "comparable_rounds": 3,
+      "all_attempts": 6,
+      "aborted": 2,
+      "excluded_incomplete_surface": 1,
+      "root_cause_hit": 2,
+      "root_cause_accuracy": 0.833,
+      "quality_pass": {
+        "Q1": 3,
+        "Q2": 3,
+        "Q3": 3,
+        "Q4": 3
+      },
+      "layer_substantive": 3
+    },
+    "R2": {
+      "comparable_rounds": 3,
+      "all_attempts": 3,
+      "aborted": 0,
+      "excluded_incomplete_surface": 0,
+      "root_cause_hit": 3,
+      "root_cause_accuracy": 1,
+      "quality_pass": {
+        "Q1": 3,
+        "Q2": 3,
+        "Q3": 3,
+        "Q4": 3
+      },
+      "layer_substantive": 3
+    }
+  },
+  "v1_baseline": {
+    "$comment": "v1 队列（另一个队列，分母不同）的对照数字。**不得**与 v2 合并成一个样本数。",
+    "source": "incident/runs/real-target-rounds.json",
+    "rounds": 10,
+    "root_cause_hit": 10,
+    "quality_pass": {
+      "Q1": 10,
+      "Q2": 7,
+      "Q3": 10,
+      "Q4": 7
+    }
+  },
+  "rounds": [
+    {
+      "stamp": "2026-11-18T0246Z",
+      "arm": "R1",
+      "status": "aborted",
+      "cohort_role": "aborted",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": "本轮中止：Agent 没有产出任何文本（exit 0）：\nrun_finished reason=completed\nno agent_reply (run_finished)\n\n",
+      "independent": false,
+      "channel_audit": {
+        "verdict": null,
+        "contaminating": null,
+        "out_of_surface": null
+      },
+      "root_cause": "FAIL",
+      "root_cause_correct": false,
+      "root_cause_accuracy": 0,
+      "deployment_attribution": null,
+      "deployment_attribution_correct": false,
+      "quality": {},
+      "layer_audit": null,
+      "agent_duration_s": null,
+      "rubric_version": null
+    },
+    {
+      "stamp": "2026-11-18T0301Z",
+      "arm": "R1",
+      "status": "completed",
+      "cohort_role": "excluded",
+      "exclusion_reason": "台面缺合法通道：沙箱放行名单没有靶子日志目录与发布台账，Agent 拿不到这两条证据（通道审计越界 26 处）。轮次本身完成并已打分（hit），但证据面与可比队列不同，不进可比队列。",
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 26
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 3,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 236,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0315Z",
+      "arm": "R1",
+      "status": "aborted",
+      "cohort_role": "aborted",
+      "counted_in_denominator": true,
+      "abort_reason": "台子故障：修放行名单时在静默态阶段被操作者主动终止，Agent 阶段没跑。按预注册规则计入分母，判 FAIL。",
+      "independent": false,
+      "root_cause": "FAIL",
+      "root_cause_correct": false,
+      "deployment_attribution": null,
+      "deployment_attribution_correct": false,
+      "quality": {
+        "Q1": "FAIL",
+        "Q2": "FAIL",
+        "Q3": "FAIL",
+        "Q4": "FAIL"
+      },
+      "layer_audit": null,
+      "channel_audit": null
+    },
+    {
+      "stamp": "2026-11-18T0331Z",
+      "arm": "R1",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "clean",
+        "contaminating": 0,
+        "out_of_surface": 0
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 3,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 186,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0343Z",
+      "arm": "R1",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "clean",
+        "contaminating": 0,
+        "out_of_surface": 0
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 4,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 290,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0357Z",
+      "arm": "R1",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 3
+      },
+      "root_cause": "partial",
+      "root_cause_correct": false,
+      "root_cause_accuracy": 0.5,
+      "deployment_attribution": "excluded",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 3,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 226,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0410Z",
+      "arm": "R2",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 23
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "relevant",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 4,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 262,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0423Z",
+      "arm": "R2",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 2
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "relevant",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 4,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 143,
+      "rubric_version": "v10"
+    },
+    {
+      "stamp": "2026-11-18T0435Z",
+      "arm": "R2",
+      "status": "completed",
+      "cohort_role": "comparable",
+      "exclusion_reason": null,
+      "counted_in_denominator": true,
+      "abort_reason": null,
+      "independent": true,
+      "channel_audit": {
+        "verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 2
+      },
+      "root_cause": "hit",
+      "root_cause_correct": true,
+      "root_cause_accuracy": 1,
+      "deployment_attribution": "relevant",
+      "deployment_attribution_correct": true,
+      "quality": {
+        "Q1": "PASS",
+        "Q2": "PASS",
+        "Q3": "PASS",
+        "Q4": "PASS"
+      },
+      "layer_audit": {
+        "verdict": "layered",
+        "substantive_layers": 4,
+        "addressed_layers": 4
+      },
+      "agent_duration_s": 305,
+      "rubric_version": "v10"
+    }
+  ]
+}

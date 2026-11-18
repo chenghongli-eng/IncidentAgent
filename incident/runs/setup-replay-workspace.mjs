@@ -102,7 +102,9 @@ async function main() {
 
   const prompts = replayPrompt(IDENTITY);
   const profiles = await api('/api/agent-profiles', { auth });
-  const existing = profiles.profiles?.find((p) => p.name === 'IncidentAgent-Replay');
+  const existing = profiles.profiles?.find(
+    (p) => p.name === 'IncidentAgent-Replay',
+  );
   const payload = {
     name: 'IncidentAgent-Replay',
     prompt_schema_version: 2,
@@ -173,7 +175,11 @@ async function main() {
   console.log(
     JSON.stringify(
       {
-        profile: { id: profileId, name: 'IncidentAgent-Replay', action: profileAction },
+        profile: {
+          id: profileId,
+          name: 'IncidentAgent-Replay',
+          action: profileAction,
+        },
         group: { jid, folder, custom_cwd: WORKSPACE, action: groupAction },
         cli: { path: CLI_DST, state: cliState },
         workspace: WORKSPACE,

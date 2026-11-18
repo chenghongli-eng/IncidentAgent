@@ -43,10 +43,7 @@ const reports = process.argv
   .map((p) => resolve(p));
 const truthPath = resolve(arg('--truth', ''));
 const outPath = resolve(
-  arg(
-    '--out',
-    new URL('./replay-rounds.json', import.meta.url).pathname,
-  ),
+  arg('--out', new URL('./replay-rounds.json', import.meta.url).pathname),
 );
 if (!reports.length || !truthPath) {
   console.error(
@@ -75,7 +72,10 @@ if (labelsPath) labels = JSON.parse(readFileSync(resolve(labelsPath), 'utf8'));
  * 归一化后的分数只能与原样分数**并列**看，不能单独引用。
  */
 function normalizeMarkers(report) {
-  return report.replace(/【(根因假设|支持证据|反对证据 \/ 尚未解释|已排除的假设及排除依据|跳过的步骤及原因|处置建议[^】]*) [^】]*】/g, '【$1】');
+  return report.replace(
+    /【(根因假设|支持证据|反对证据 \/ 尚未解释|已排除的假设及排除依据|跳过的步骤及原因|处置建议[^】]*) [^】]*】/g,
+    '【$1】',
+  );
 }
 
 const rounds = reports.map((path) => {
@@ -126,7 +126,8 @@ const summary = {
   rubric: {
     version: rounds[0]?.rubric_version ?? null,
     source: 'incident/runs/rubric-snapshots/v10/score-report.mjs（冻结快照）',
-    quality_source: 'incident/runs/rubric-snapshots/v10/q2-roles.mjs（冻结快照）',
+    quality_source:
+      'incident/runs/rubric-snapshots/v10/q2-roles.mjs（冻结快照）',
     layer_audit: 'incident/runs/q2-layer-audit.mjs（补充审计，不是判据）',
   },
   truth: {
@@ -155,9 +156,8 @@ const summary = {
       Q3: rounds.filter((r) => r.quality.Q3 === 'PASS').length,
       Q4: rounds.filter((r) => r.quality.Q4 === 'PASS').length,
     },
-    layer_substantive: rounds.filter(
-      (r) => r.layer_audit.verdict === 'layered',
-    ).length,
+    layer_substantive: rounds.filter((r) => r.layer_audit.verdict === 'layered')
+      .length,
     by_cohort: Object.fromEntries(
       [...new Set(rounds.map((r) => r.cohort ?? 'unlabeled'))].map((c) => {
         const rs = rounds.filter((r) => (r.cohort ?? 'unlabeled') === c);

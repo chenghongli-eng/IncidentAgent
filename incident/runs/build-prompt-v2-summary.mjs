@@ -17,7 +17,9 @@
  * 计数规则（预注册里钉死的）：
  *   · 所有开跑的轮次都进分母；
  *   · 中止的轮次按 **FAIL** 计入，不剔除；
- *   · 通道审计判 `clean` 的轮次才算独立样本（与 v1 同一把尺子）。
+ *   · **污染才是作废条件**，越界取证只记录不使轮次作废（与 v1 同一把尺子：
+ *     v1 的 10 个独立样本里有 1 轮越界 26 处，仍计为独立样本）；
+ *   · 证据面不完整（台面缺合法通道）的轮次 **不进可比队列**，但照样披露。
  *
  * 用法：
  *   node incident/runs/build-prompt-v2-summary.mjs \
@@ -71,6 +73,7 @@ for (const entry of cohort.rounds) {
       stamp,
       arm: entry.arm,
       status: 'aborted',
+      cohort_role: 'aborted',
       counted_in_denominator: true,
       abort_reason: entry.abort_reason ?? '没有产物（轮次在落盘前中止）',
       independent: false,
@@ -80,6 +83,7 @@ for (const entry of cohort.rounds) {
       deployment_attribution_correct: false,
       quality: { Q1: 'FAIL', Q2: 'FAIL', Q3: 'FAIL', Q4: 'FAIL' },
       layer_audit: null,
+      channel_audit: null,
     });
     continue;
   }
@@ -109,18 +113,29 @@ for (const entry of cohort.rounds) {
 
   const aborted = manifest.aborted === true || manifest.round_valid === false;
   const audit = manifest.channel_audit ?? {};
-  const independent = !aborted && (audit.verdict ?? 'unknown') === 'clean';
+  const contaminating = audit.contaminating ?? null;
+  // 污染才是作废条件；越界取证只记录（与 v1 同一把尺子）。
+  const independent = !aborted && contaminating === 0;
+  const cohortRole = aborted
+    ? 'aborted'
+    : entry.cohort_role === 'excluded'
+      ? 'excluded'
+      : 'comparable';
 
   rounds.push({
     stamp,
     arm: entry.arm,
     status: aborted ? 'aborted' : 'completed',
+    cohort_role: cohortRole,
+    exclusion_reason: entry.exclusion_reason ?? null,
     counted_in_denominator: true,
-    abort_reason: aborted ? (manifest.invalid_reason ?? manifest.aborted_stack ?? '中止') : null,
+    abort_reason: aborted
+      ? (manifest.invalid_reason ?? manifest.aborted_stack ?? '中止')
+      : null,
     independent,
     channel_audit: {
       verdict: audit.verdict ?? null,
-      contaminating: audit.contaminating ?? null,
+      contaminating,
       out_of_surface: audit.out_of_surface ?? null,
     },
     root_cause: score?.accuracy_tier ?? 'FAIL',
@@ -146,16 +161,29 @@ for (const entry of cohort.rounds) {
 }
 
 const counted = rounds.filter((r) => r.counted_in_denominator);
-const independentRounds = counted.filter((r) => r.independent);
-const q = (id) => counted.filter((r) => r.quality?.[id] === 'PASS').length;
+const comparable = counted.filter((r) => r.cohort_role === 'comparable');
+const excluded = counted.filter((r) => r.cohort_role === 'excluded');
+const abortedRounds = counted.filter((r) => r.cohort_role === 'aborted');
+const independentRounds = comparable.filter((r) => r.independent);
+const q = (id) => comparable.filter((r) => r.quality?.[id] === 'PASS').length;
 
 const byArm = {};
 for (const arm of [...new Set(counted.map((r) => r.arm))].sort()) {
-  const rs = counted.filter((r) => r.arm === arm);
+  const rs = comparable.filter((r) => r.arm === arm);
+  const all = counted.filter((r) => r.arm === arm);
   byArm[arm] = {
-    rounds: rs.length,
-    aborted: rs.filter((r) => r.status === 'aborted').length,
+    comparable_rounds: rs.length,
+    all_attempts: all.length,
+    aborted: all.filter((r) => r.status === 'aborted').length,
+    excluded_incomplete_surface: all.filter((r) => r.cohort_role === 'excluded')
+      .length,
     root_cause_hit: rs.filter((r) => r.root_cause_correct).length,
+    root_cause_accuracy: Number(
+      (
+        rs.reduce((s, r) => s + (r.root_cause_accuracy ?? 0), 0) /
+        Math.max(rs.length, 1)
+      ).toFixed(3),
+    ),
     quality_pass: {
       Q1: rs.filter((r) => r.quality?.Q1 === 'PASS').length,
       Q2: rs.filter((r) => r.quality?.Q2 === 'PASS').length,
@@ -208,17 +236,53 @@ const summary = {
     source: '可得（源码快照）',
   },
   totals: {
+    // 三个分母，报告里必须一起给，不许只报好看的那个。
     rounds_attempted: counted.length,
+    rounds_comparable: comparable.length,
+    rounds_excluded_incomplete_surface: excluded.length,
+    rounds_aborted: abortedRounds.length,
     rounds_completed: counted.filter((r) => r.status === 'completed').length,
-    rounds_aborted: counted.filter((r) => r.status === 'aborted').length,
     independent_samples: independentRounds.length,
-    root_cause_hit: counted.filter((r) => r.root_cause_correct).length,
-    deployment_attribution_correct: counted.filter(
+    channel_audit_clean: comparable.filter(
+      (r) => r.channel_audit?.verdict === 'clean',
+    ).length,
+    root_cause_hit: comparable.filter((r) => r.root_cause_correct).length,
+    root_cause_accuracy: Number(
+      (
+        comparable.reduce((s, r) => s + (r.root_cause_accuracy ?? 0), 0) /
+        Math.max(comparable.length, 1)
+      ).toFixed(3),
+    ),
+    deployment_attribution_correct: comparable.filter(
       (r) => r.deployment_attribution_correct,
     ).length,
     quality_pass: { Q1: q('Q1'), Q2: q('Q2'), Q3: q('Q3'), Q4: q('Q4') },
-    layer_substantive: counted.filter((r) => r.layer_audit?.verdict === 'layered')
-      .length,
+    layer_substantive: comparable.filter(
+      (r) => r.layer_audit?.verdict === 'layered',
+    ).length,
+    // 全部尝试（中止按 FAIL 计入）的同一组数字，用于「不剔除任何一轮」的披露。
+    all_attempts_totals: {
+      rounds_attempted: counted.length,
+      root_cause_hit: counted.filter((r) => r.root_cause_correct).length,
+      root_cause_accuracy: Number(
+        (
+          counted.reduce((s, r) => s + (r.root_cause_accuracy ?? 0), 0) /
+          Math.max(counted.length, 1)
+        ).toFixed(3),
+      ),
+      deployment_attribution_correct: counted.filter(
+        (r) => r.deployment_attribution_correct,
+      ).length,
+      quality_pass: {
+        Q1: counted.filter((r) => r.quality?.Q1 === 'PASS').length,
+        Q2: counted.filter((r) => r.quality?.Q2 === 'PASS').length,
+        Q3: counted.filter((r) => r.quality?.Q3 === 'PASS').length,
+        Q4: counted.filter((r) => r.quality?.Q4 === 'PASS').length,
+      },
+      layer_substantive: counted.filter(
+        (r) => r.layer_audit?.verdict === 'layered',
+      ).length,
+    },
   },
   by_arm: byArm,
   v1_baseline: v1Baseline,
@@ -228,7 +292,8 @@ const summary = {
 writeFileSync(OUT, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
 console.log(`台账已写：${OUT}`);
 console.log(
-  `开跑 ${summary.totals.rounds_attempted}（中止 ${summary.totals.rounds_aborted}）｜` +
+  `开跑 ${summary.totals.rounds_attempted}（可比 ${summary.totals.rounds_comparable}｜` +
+    `中止 ${summary.totals.rounds_aborted}｜台面缺通道 ${summary.totals.rounds_excluded_incomplete_surface}）｜` +
     `hit ${summary.totals.root_cause_hit}｜归因对 ${summary.totals.deployment_attribution_correct}｜` +
     `Q1-Q4 ${Object.entries(summary.totals.quality_pass)
       .map(([k, v]) => `${k}=${v}`)

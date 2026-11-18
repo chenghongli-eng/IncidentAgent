@@ -137,7 +137,9 @@ function isNullPhrase(text) {
     .replace(/[。；;，,、:：\-—–~～…\s]/g, '')
     .toLowerCase();
   if (!t) return true;
-  return NULL_PHRASES.some((p) => t === p.toLowerCase() || t.startsWith(p.toLowerCase()));
+  return NULL_PHRASES.some(
+    (p) => t === p.toLowerCase() || t.startsWith(p.toLowerCase()),
+  );
 }
 
 /**
@@ -244,7 +246,8 @@ function collectRoleHits(report) {
       let context = inline;
       for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
         const next = lines[j];
-        if (LAYER_ROLES.some((r) => r.labels.some((l) => next.includes(l)))) break;
+        if (LAYER_ROLES.some((r) => r.labels.some((l) => next.includes(l))))
+          break;
         if (!isContinuation(next, context)) break;
         context = `${context} ${next.trim()}`;
       }
@@ -338,7 +341,9 @@ if (isMain) {
   }));
 
   if (asJson) {
-    console.log(JSON.stringify(results.length === 1 ? results[0] : results, null, 2));
+    console.log(
+      JSON.stringify(results.length === 1 ? results[0] : results, null, 2),
+    );
   } else {
     for (const r of results) {
       console.log(`\n=== ${r.report} ===`);

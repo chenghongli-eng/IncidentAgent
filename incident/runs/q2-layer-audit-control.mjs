@@ -15,7 +15,9 @@ let failed = 0;
 function check(name, actual, expected) {
   const ok = actual === expected;
   if (!ok) failed++;
-  console.log(`${ok ? '✓' : '✗'} ${name}：${actual}${ok ? '' : `（期望 ${expected}）`}`);
+  console.log(
+    `${ok ? '✓' : '✗'} ${name}：${actual}${ok ? '' : `（期望 ${expected}）`}`,
+  );
 }
 
 /** 契约模板原样抄下来：四层标签齐全，内容全是占位符。 */
@@ -96,30 +98,62 @@ const SINGLE = `
 `;
 
 // ── 断言 ────────────────────────────────────────────────────────────
-check('契约模板（占位符）不算实质分层', auditReport(TEMPLATE).verdict, 'single_layer');
-check('契约模板（占位符）交代层数为 0', auditReport(TEMPLATE).addressed_layers, 0);
+check(
+  '契约模板（占位符）不算实质分层',
+  auditReport(TEMPLATE).verdict,
+  'single_layer',
+);
+check(
+  '契约模板（占位符）交代层数为 0',
+  auditReport(TEMPLATE).addressed_layers,
+  0,
+);
 
 check('有内容有证据的层 = 实质分层', auditReport(LAYERED).verdict, 'layered');
-check('实质层数 = 3（触发/必要/放大）', auditReport(LAYERED).substantive_layers, 3);
+check(
+  '实质层数 = 3（触发/必要/放大）',
+  auditReport(LAYERED).substantive_layers,
+  3,
+);
 check(
   'LAYERED 里背景层「暂无」不算实质',
   auditReport(LAYERED).layers.find((l) => l.role === 'background').substantive,
   false,
 );
 
-check('有内容没证据不算实质分层', auditReport(NO_EVIDENCE).verdict, 'single_layer');
+check(
+  '有内容没证据不算实质分层',
+  auditReport(NO_EVIDENCE).verdict,
+  'single_layer',
+);
 
-check('两层都「不适用」不算实质分层', auditReport(ALL_NA).verdict, 'single_layer');
-check('两层都「不适用」= 交代过了', auditReport(ALL_NA).addressed_verdict, 'not_addressed');
+check(
+  '两层都「不适用」不算实质分层',
+  auditReport(ALL_NA).verdict,
+  'single_layer',
+);
+check(
+  '两层都「不适用」= 交代过了',
+  auditReport(ALL_NA).addressed_verdict,
+  'not_addressed',
+);
 
-check('没点名任何层 = 未交代', auditReport(NO_LAYERS).addressed_verdict, 'not_addressed');
+check(
+  '没点名任何层 = 未交代',
+  auditReport(NO_LAYERS).addressed_verdict,
+  'not_addressed',
+);
 
 check(
   '散文式能认出触发层',
   auditReport(PROSE).layers.find((l) => l.role === 'trigger').mentioned,
   true,
 );
-check('散文式只点了一个层 = 单层归因', auditReport(PROSE).verdict, 'single_layer');
+check(
+  '散文式只点了一个层 = 单层归因',
+  auditReport(PROSE).verdict,
+  'single_layer',
+);
 check('表格式能认出来', auditReport(TABLE).verdict, 'layered');
 
 check('只有一层有内容 = 单层归因', auditReport(SINGLE).verdict, 'single_layer');
