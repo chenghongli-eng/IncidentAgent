@@ -209,15 +209,26 @@ V2 无从跑起。
 
 ### 八、状态与下一步
 
-- 产物：`incident/runs/evidence-audit-<stamp>.json` × 44（路径相对化，无本机绝对路径）。
+- 产物：`incident/runs/evidence-audit-<stamp>.json` × 46（路径相对化，无本机绝对路径）。
 - 文档：`incident/EVAL-V2.md`（V2 的规则、判决口径、实测、局限）、`incident/README.md`。
 - 闸门：`node incident/runs/evidence-audit-control.mjs`（14 条负对照）、
   `node incident/runs/evidence-audit-all.mjs`（批量复算）。
-- **下一步唯一的事**：用改后的工具跑 1~2 轮真实靶子，确认
-  ① 通道污染消失、② 「Agent 无输出」那类基础设施失败不再复现，
-  ③ 新轮次在 V2 下仍然干净。
-- **已知局限**（V2 自己的）：跨轮引用识别不了（日志通道本就装着历史数据）、
-  两跳派生不支持（已知 1 例 `1.32`）、报告章节靠标题识别。
+- 提交：`cd3fbd4`（已推送 main）。
+
+**已过的门槛**：`format:changed` ✓ · `docs:check` ✓（72 个文件）·
+`typecheck` ✓ · 负对照 14 条 ✓ · `evidence-audit-all` ✓ ·
+凭据扫描 ✓（产物里只有变量名 `JASYPT_ENCRYPTOR`，值已是 `<redacted>`）·
+`git diff --check` ✓。
+
+**未过的门槛**：`make test`（335 文件 / 2873 测试）—— **提交时未跑完**，
+本会话上一轮改动后跑过一次全绿（那次在 `metrics rules` 与 skill 改动之后、
+V2 派生规则收紧之前）。**明天第一件事是补跑 `make test`**，它不依赖靶子。
+
+**下一步**：
+
+1. 补跑 `make test`。
+2. 重跑 R2（发布类故障），看 cap 超时是波动还是稳定超时。
+3. 再跑 1~2 轮，确认 ① 通道污染持续为零、② V2 在新轮次上持续干净。
 
 ---
 
