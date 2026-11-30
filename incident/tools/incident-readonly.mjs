@@ -727,6 +727,9 @@ channels (all read-only):
                                                       Prometheus from truncated windows and
                                                       come back as artifacts, not observations
   metrics alerts                               currently firing alerts
+  metrics rules                                the alert rules themselves: the \`for\`
+                                               duration, the expression, and each
+                                               alert's activeAt. firing = activeAt + for
   metrics targets                              scrape target health
   logs   grep    <pattern> [--since ISO] [--until ISO] [--limit N] [--count]
   logs   first   <pattern> [--since ISO]     earliest occurrence after a timestamp
@@ -923,6 +926,47 @@ async function main() {
         const out = await prom('/api/v1/alerts');
         const firing = out.data.alerts.filter((a) => a.state === 'firing');
         return void console.log(JSON.stringify(firing, null, 2));
+      }
+      if (op === 'rules') {
+        // 告警规则的**定义面**。
+        //
+        // 为什么要有这个子命令：`alert-triage` skill 写着「真正 firing =
+        // activeAt + for，for 从 /api/v1/rules 读」——但工具一直没提供这条
+        // 通道。于是 Agent 只有两个选择：自己去 curl Prometheus（越过只读
+        // 证据面），或者干脆放弃时间对齐。
+        //
+        // 2026-11-04T0754Z 就是后者：报告写「只读工具没有 rules 通道，for
+        // 读不到」，于是只敢标 activeAt（pending）口径，异常首现（08:12:31Z）
+        // 与 firing（08:12:49Z + 30s = 08:13:19Z）之间差 48 秒这件事没被
+        // 算出来，根因归到部署，判 0 分。
+        //
+        // 给出 `for` 之后，**firing 时刻要由 Agent 自己算**——把 activeAt 和
+        // for 对齐是诊断能力的一部分，工具不替它做。
+        const out = await prom('/api/v1/rules');
+        const rules = [];
+        for (const g of out.data.groups ?? []) {
+          for (const r of g.rules ?? []) {
+            const alerts = (r.alerts ?? []).map((a) => ({
+              state: a.state,
+              activeAt: a.activeAt,
+              labels: a.labels,
+            }));
+            rules.push({
+              group: g.name,
+              name: r.name,
+              type: r.type,
+              state: r.state,
+              // Prometheus 的 duration 就是告警规则里的 `for`（秒）。
+              for_seconds: r.duration ?? null,
+              for: r.duration === undefined ? null : `${r.duration}s`,
+              keep_firing_for_seconds: r.keepFiringFor ?? null,
+              labels: r.labels,
+              query: r.query,
+              alerts,
+            });
+          }
+        }
+        return void console.log(JSON.stringify(rules, null, 2));
       }
       if (op === 'targets') {
         const out = await prom('/api/v1/targets');
@@ -1149,13 +1193,24 @@ async function main() {
         }
         // 旋钮文件是**合成夹具**的机制（那一轮的故障靠改它注入）。
         // 宿主机形态的靶子没有这一层：旋钮在进程环境里，下面那段会摊开。
-        // 指向一个与本靶子无关的文件不是小事——那份文件里写着**别的**轮次的
-        // 故障设计，Agent 顺着这条提示读过去，就等于拿到了别人的答案。
+        //
+        // 这里**只报最后修改时刻，不报路径**。
+        //
+        // 报路径是 2026-10-30 ~ 2026-11-04 四轮作废的直接原因：
+        // sanctioned 通道把越界文件的绝对路径亲手递给了 Agent，Agent 顺着
+        // 读过去，通道审计判它污染——4 轮准确率**全是 1**，却全部作废。
+        // 宿主机形态早就不打路径了（RESUME-HISTORY M2），容器形态漏了这条。
+        //
+        // 最后修改时刻要留着：它是「旋钮在部署窗口内被改过」这条证据的唯一
+        // 来源。2026-10-30T0423Z / T0431Z 靠它答对 F4（生效值 + mtime 与
+        // 部署时刻的先后），2026-11-03T0324Z 靠它做出「配置层不是触发源」
+        // 的负证据。拿不到路径，Agent 也就没有理由再去读那个文件。
         const knob = RUNTIME_FORM === 'host' ? null : knobFile();
         if (knob) {
-          console.log(`knob_file: ${knob}`);
           console.log(
-            `knob_file_mtime: ${statSync(knob).mtime.toISOString()} (last edit of the knob file)`,
+            `knob_file_mtime: ${statSync(knob).mtime.toISOString()} ` +
+              `(last edit of the runtime knobs; the knob file itself is outside ` +
+              `the evidence surface — read the values above, not the file)`,
           );
         }
         // 宿主机形态的靶子没有容器环境这一层。旋钮在进程的 argv 上，

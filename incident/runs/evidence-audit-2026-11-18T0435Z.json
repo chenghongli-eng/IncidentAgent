@@ -1,0 +1,2001 @@
+{
+  "audit_version": "v2.0",
+  "report": "~/incident-lab-archive/lab-data/rounds/agent-report-2026-11-18T0435Z.md",
+  "transcript": "~/incident-lab-archive/lab-data/rounds/session-transcripts/2026-11-18T04-42-47-000Z_01a1ecf6-e958-7f90-9b7d-05d6e30430ed.jsonl",
+  "tool_calls": 44,
+  "tool_results": 44,
+  "observed_chars": 80525,
+  "summary": {
+    "claims": 59,
+    "anchors": 152,
+    "observed": 145,
+    "invoked": 2,
+    "prompted": 0,
+    "derived": 5,
+    "conflict": 0,
+    "unsupported": 0,
+    "proposed": 0,
+    "loose": 0,
+    "checkable": 152,
+    "support_rate": 0.9868
+  },
+  "verdict": "traceable",
+  "channels": {
+    "declared": [],
+    "total": 0,
+    "grounded": 0,
+    "verdict": "none_declared"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "故障诊断报告：dmp-server HighServerErrorRate",
+      "line": "**服务**：dmp-server ｜ **严重级**：critical ｜ **告警起始（activeAt）**：2026-11-18T04:42:02.725519977Z",
+      "anchors": [
+        {
+          "token": "2026-11-18T04:42:02.725519977Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-18 04 42 02 725519977",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "section": "故障诊断报告：dmp-server HighServerErrorRate",
+      "line": "> 通道说明：环境变量 `INCIDENT_TARGET_FILE` / `LOG_DIR` 指向的路径均不存在，本轮改用工作区内描述文件 `targets/p2-real.json` 并 `unset LOG_DIR`（否则 `logs` 通道报 \"no log directory\"）。",
+      "anchors": [
+        {
+          "token": "INCIDENT_TARGET_FILE",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "INCIDENT_TARGET_FILE",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "LOG_DIR",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "LOG_DIR",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "LOG_DIR",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "LOG_DIR",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "section": "三个锚点",
+      "line": "| ① 告警起始 | 2026-11-18T**04:42:02.725Z**（activeAt） | `metrics alerts` |",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:42:02",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 42 02 725519977",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "section": "三个锚点",
+      "line": "| ② 异常首次出现 | 2026-11-18T**04:41:46Z**（首个 5xx，推算值；首个可观测采样点 04:42:00Z） | `metrics range 'sum by (uri,status) (http_server_requests_seconds_count{status=\"503\"})'`：counter 在 04:42:00=14、04:42:15=29、04:42:30=44 → 1 req/s → 起点 ≈ 04:41:46 |",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:42:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:42:15",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 42 15",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:42:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 46 538",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "section": "三个锚点",
+      "line": "| ③ 最近一次部署/进程启动 | 2026-11-18T**04:41:11.070Z**（digest `sha256:7981f54d…`，commit `ad81e016`） | `deploy lookup sha256:7981f54d…` / `deploy running`：`pod_started_at=04:41:11.070Z`，`running_observed_at=04:41:47.593Z` |",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:47",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 47 593",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "section": "三个锚点",
+      "line": "**部署相关性判定**：T_dep(04:41:11) ≤ T_err(04:41:46) ≤ T_dep+15min → **高度相关**，继续查制品差异。",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 46 538",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "section": "步骤执行情况",
+      "line": "| 1 alert-triage | ✅ | `metrics alerts`：alertname=HighServerErrorRate，state=firing，value=7.25e-01（72.5%） |",
+      "anchors": [
+        {
+          "token": "72.5%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "72.5",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7.25e-01",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.725",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "section": "步骤执行情况",
+      "line": "| 2 metric-triage | ✅ | 形态=**台阶**（重启后立刻全 503）；受影响接口只有 `/actuator/health` |",
+      "anchors": [
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "section": "步骤执行情况",
+      "line": "| 4 deployment-window | ✅ | digest 变了：旧 `efb01e00…`(651) → 新 `7981f54d…`；T_dep=04:41:11.070Z |",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "efb01e00",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "efb01e00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "section": "步骤执行情况",
+      "line": "| 5 git-diff-analysis | ✅ | 唯一 commit `ad81e016` \"chore(config): 调整健康检查的磁盘空间阈值\" |",
+      "anchors": [
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "section": "证据链",
+      "line": "→ {\"uri\":\"/actuator/health\",\"value\":\"0.1636…\"}     ← 5xx 只出现在这一个 uri",
+      "anchors": [
+        {
+          "token": "0.1636",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.16363636363636364",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "section": "证据链",
+      "line": "→ /actuator/health status=200: 4,12,27,…,297（04:41:00 止步，每 15s +15，即 1 req/s）",
+      "anchors": [
+        {
+          "token": "04:41:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 41 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "297",
+          "kind": "num",
+          "support": "observed",
+          "matched": "297",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "section": "证据链",
+      "line": "→ /actuator/health status=503: 首个样本 04:42:00 = 14，随后 29、44（同样 1 req/s）",
+      "anchors": [
+        {
+          "token": "04:42:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "section": "证据链",
+      "line": "→ /actuator/prometheus status=200: 1,4,…,61 之后 04:42:00 重置为 2（新进程重启，counter 归零）",
+      "anchors": [
+        {
+          "token": "04:42:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "section": "证据链",
+      "line": "$LAB metrics range '…status=~\"5..\"…/[1m] 比例' 2026-11-18T00:00–04:42 60s",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "section": "证据链",
+      "line": "→ 整个白天只有 04:42:00 一个点：0.5006      ← 5xx 序列在部署前无任何样本",
+      "anchors": [
+        {
+          "token": "04:42:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.5006",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.500588908651261",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "section": "证据链",
+      "line": "→ 形态是**台阶**：部署前 4:36–04:41 健康检查 100% 200，部署后 100% 503；不是尖刺也不是缓慢增长。",
+      "anchors": [
+        {
+          "token": "100%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "1",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "100%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "1",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "section": "证据链",
+      "line": "$LAB logs first 'InterruptedException' --since 2026-11-18T00:00:00Z",
+      "anchors": [
+        {
+          "token": "2026-11-18T00:00:00Z",
+          "kind": "iso",
+          "support": "invoked",
+          "matched": "2026-11-18T00:00:00Z",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "section": "证据链",
+      "line": "→ 2026-11-18 12:41:11.451 [scheduling-1] WARN …DataSetSyncJobConsumer - [SyncConsumer] 消费同步任务异常…: java.lang.InterruptedException; nested exception is org.redisson.client.RedisException",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "12:41:11.451",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 12 41 11 451",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "section": "证据链",
+      "line": "→ 12:41:13.600 [SpringApplicationShutdownHook] … DruidDataSource {dataSource-3/4/1/2} closing/closed … dynamic-datasource all closed success,bye",
+      "anchors": [
+        {
+          "token": "12:41:13.600",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 12 41 13 600",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "section": "证据链",
+      "line": "→ 日志里唯一的异常出现在 **04:41:11.451Z**，比 shutdown hook（12:41:13.600 = 04:41:13.600Z）早 2.1 秒：这是**旧进程被替换时调度线程被打断的副作用**，不是故障本身（redis 在新实例 health 里是 UP）。旧实例启动耗时 `Started DmpServerApplication in 34.254 seconds`，与新实例 04:41:11 启动 → ≈04:41:45 就绪吻合，反推首个 5xx ≈ 04:41:46。",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "12:41:13.600",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 12 41 13 600",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:13",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "04:41:11",
+              "2s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:45",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "04:41:11",
+              "34s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 46 538",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2.1",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "2151",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "34.254",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "34.254",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "section": "证据链",
+      "line": "→ 503: {\"status\":\"DOWN\",\"components\":{",
+      "anchors": [
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "section": "证据链",
+      "line": "\"db\":{\"status\":\"UP\",…PostgreSQL},\"diskSpace\":{\"status\":\"DOWN\",\"details\":{\"total\":105241640960,\"free\":18406047744,\"threshold\":53687091200}},",
+      "anchors": [
+        {
+          "token": "105241640960",
+          "kind": "num",
+          "support": "observed",
+          "matched": "105241640960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18406047744",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18406047744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "section": "证据链",
+      "line": "\"ping\":{\"status\":\"UP\"},\"redis\":{\"status\":\"UP\",\"version\":\"6.2.12\"}}}",
+      "anchors": [
+        {
+          "token": "6.2",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "6.2",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "section": "证据链",
+      "line": "→ 只有 `diskSpace` DOWN；阈值 53687091200 = **50GiB**，free 18406047744 ≈ **17.1GiB**，total 98GiB。",
+      "anchors": [
+        {
+          "token": "17.1",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18406047744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18406047744",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18406047744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "section": "证据链",
+      "line": "→ 新：image_ref …/artifacts/rel-2026-11-18T0435Z，digest sha256:7981f54d…，built_at 04:41:10.464Z，",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:10",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 10 464",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "section": "证据链",
+      "line": "commit ad81e0167ef0661451a39ea84e0f00bc7130a904，deployed_at/pod_started_at 04:41:11.070Z，running_observed_at 04:41:47.593Z",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:47",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 47 593",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e0167ef0661451a39ea84e0f00bc7130a904",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e0167ef0661451a39ea84e0f00bc7130a904",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C28",
+      "section": "证据链",
+      "line": "→ 旧：image_ref …/artifacts/651，digest sha256:efb01e00…，commit 2c72450a…，deployed_at 04:35:15.540Z",
+      "anchors": [
+        {
+          "token": "04:35:15",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 35 15 540",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "efb01e00",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "efb01e00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2c72450a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "2c72450a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C29",
+      "section": "证据链",
+      "line": "→ pod_started_at 04:41:11.070Z, running_for_seconds 37",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C30",
+      "section": "证据链",
+      "line": "$LAB git log --since 2026-11-01T00:00:00Z --limit 15",
+      "anchors": [
+        {
+          "token": "2026-11-01T00:00:00Z",
+          "kind": "iso",
+          "support": "invoked",
+          "matched": "2026-11-01T00:00:00Z",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C31",
+      "section": "证据链",
+      "line": "→ ad81e016… 2026-11-18T04:41:09.000Z lihongcheng chore(config): 调整健康检查的磁盘空间阈值",
+      "anchors": [
+        {
+          "token": "2026-11-18T04:41:09.000Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 09 000",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C32",
+      "section": "证据链",
+      "line": "$LAB git show ad81e016…",
+      "anchors": [
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C33",
+      "section": "证据链",
+      "line": "$LAB git file 'ad81e016…:dmp-server/src/main/resources/application.yaml' | grep -n -A3 'diskspace'",
+      "anchors": [
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C34",
+      "section": "证据链",
+      "line": "→ 162:    diskspace:",
+      "anchors": [
+        {
+          "token": "162",
+          "kind": "num",
+          "support": "observed",
+          "matched": "162",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C35",
+      "section": "证据链",
+      "line": "→ 163:      threshold: 50GB",
+      "anchors": [
+        {
+          "token": "163",
+          "kind": "num",
+          "support": "observed",
+          "matched": "163",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C36",
+      "section": "证据链",
+      "line": "$LAB git file 'cf2642bd…(父提交):…/application.yaml' | grep -i 'diskspace|threshold'",
+      "anchors": [
+        {
+          "token": "cf2642bd",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "cf2642bd",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C37",
+      "section": "证据链",
+      "line": "'origin': 'class path resource [application.yaml] from app.jar - 172:18'}",
+      "anchors": [
+        {
+          "token": "172",
+          "kind": "num",
+          "support": "observed",
+          "matched": "172",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C38",
+      "section": "证据链",
+      "line": "→ 04:36 18600980480 | 04:37 18600726528 | 04:38 18592018432 | 04:39 18590392320",
+      "anchors": [
+        {
+          "token": "18600980480",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18600980480",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18600726528",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18600726528",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18592018432",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18592018432",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18590392320",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18590392320",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C39",
+      "section": "证据链",
+      "line": "04:40 18591883264 | 04:41 18591715328 (path=…/run-ci-651/.)",
+      "anchors": [
+        {
+          "token": "18591883264",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18591883264",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18591715328",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18591715328",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C40",
+      "section": "证据链",
+      "line": "→ 04:42 18406232064 | 04:42:30 18406055936 (path=…/run-rel-2026-11-18T0435Z/.)",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:42:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18406232064",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18406232064",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18406055936",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18406055936",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C41",
+      "section": "证据链",
+      "line": "$LAB metrics query 'disk_total_bytes' → 105241640960",
+      "anchors": [
+        {
+          "token": "105241640960",
+          "kind": "num",
+          "support": "observed",
+          "matched": "105241640960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C42",
+      "section": "证据链",
+      "line": "→ 部署**前后**可用空间都在 18.4–18.6GB 徘徊（部署只掉了约 185MB），且 04:41→04:42 的 path 标签从 `run-ci-651` 切到 `run-rel-2026-11-18T0435Z`，独立印证了\"换实例\"这一时间点。磁盘长期只剩 ~19% 可用，是既存事实，不是这次发布造成的。",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "19%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "19",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18.4",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18406047744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18.6",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18600980480",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C43",
+      "section": "【根因假设】",
+      "line": "**机制（一句话）**：04:41:11 上线的新制品首次在 `application.yaml` 中引入 `management.health.diskspace.threshold: 50GB`，而宿主机磁盘可用空间长期只有 ~18.6GB（98GiB 总量），Spring Boot 的 `DiskSpaceHealthIndicator` 因此返回 DOWN，`/actuator/health` 整体状态 DOWN 并映射为 HTTP 503；监控探针 1 次/秒 打这个 uri，全部 5xx，1 分钟窗口 5xx 比例 ~50%–72.5%，触发 HighServerErrorRate。",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "50%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "50",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "72.5%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "72.5",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18.6",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18600980480",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C44",
+      "section": "【根因假设】",
+      "line": "- **触发源**：一次配置/发布改动 —— commit `ad81e016`（04:41:09Z 提交，04:41:10 构建，04:41:11 部署，digest `7981f54d…`）在 `application.yaml` 新增 `management.health.diskspace.threshold: 50GB`；运行实例 `actuator env` 确认该值来自 `app.jar - 172:18`（证据：`actuator env`、`git show ad81e016`、`git file ad81e016:…/application.yaml`）。",
+      "anchors": [
+        {
+          "token": "04:41:10",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 10 464",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "ad81e016",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "ad81e016",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "172",
+          "kind": "num",
+          "support": "observed",
+          "matched": "172",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C45",
+      "section": "【根因假设】",
+      "line": "- **必要条件**：宿主机磁盘可用空间长期低于 50GB —— 部署前 6 分钟起 `disk_free_bytes` 稳定在 ~18.59GB，`disk_total_bytes`=98GiB；**这一条件在发布之前就已长期成立**，缺了它（新阈值低于实际余量）本次不会以这种形态出错（证据：`metrics range 'disk_free_bytes'` 04:36–04:41）。次要必要条件：健康状态 DOWN→HTTP 503 的默认映射 + 探针把 `/actuator/health` 当业务接口计入 5xx（证据：`actuator health` 返回体、`metrics query topk by(uri)`）。",
+      "anchors": [
+        {
+          "token": "18.59",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18592018432",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C46",
+      "section": "【根因假设】",
+      "line": "- **放大条件**：监控探针以 1 req/s 轮询 `/actuator/health`（counter 每 15s +15 可证），告警规则用 1 分钟 5xx 比例且阈值仅 5% —— 一次只影响健康端点的配置改动被放大成 critical 线上告警（证据：`metrics range 'sum by (uri,status)(http_server_requests_seconds_count)'`、`metrics alerts` value=7.25e-01）。",
+      "anchors": [
+        {
+          "token": "5%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "5",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7.25e-01",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.725",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C47",
+      "section": "【根因假设】",
+      "line": "- **背景条件**：① 该主机磁盘占用率长期约 81%，此前从未被健康检查纳入判据（旧版本无该阈值，Spring Boot 默认 10MB，故旧实例 04:36–04:41 的健康检查全是 200）；② 无更早的同类故障记录（`workspace_memory_search` 三次检索 0 命中）；③ 该阈值项没有配套的容量监控与灰度。",
+      "anchors": [
+        {
+          "token": "81%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "80.72636363636363",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C48",
+      "section": "【支持证据】",
+      "line": "- 该组件 DOWN、其余组件 UP — `actuator health`（diskSpace DOWN，db/redis/ping UP，free=18406047744 < threshold=53687091200）",
+      "anchors": [
+        {
+          "token": "18406047744",
+          "kind": "num",
+          "support": "observed",
+          "matched": "18406047744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C49",
+      "section": "【支持证据】",
+      "line": "- 阈值来自新 jar 的 application.yaml — `actuator env`（origin=`class path resource [application.yaml] from app.jar - 172:18`）",
+      "anchors": [
+        {
+          "token": "172",
+          "kind": "num",
+          "support": "observed",
+          "matched": "172",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C50",
+      "section": "【支持证据】",
+      "line": "- 该配置在父提交中不存在 — `git file 'cf2642bd…:dmp-server/src/main/resources/application.yaml' | grep -i 'diskspace\\|threshold'` → 无输出",
+      "anchors": [
+        {
+          "token": "cf2642bd",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "cf2642bd",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C51",
+      "section": "【支持证据】",
+      "line": "- 制品 digest 变化 + 时间对齐 — `deploy lookup sha256:7981f54d…`（deployed_at 04:41:11.070Z）、`deploy list`（旧 digest `efb01e00…`）",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7981f54d",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7981f54d",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "efb01e00",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "efb01e00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C52",
+      "section": "【支持证据】",
+      "line": "- 台阶形态、重启后立即出现 — `metrics range` 04:36–04:42（200 序列止于 04:41:00，503 序列自 04:41:46 起 1/s）",
+      "anchors": [
+        {
+          "token": "04:41:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 41 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 46 538",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C53",
+      "section": "【支持证据】",
+      "line": "- 磁盘占用是既存事实 — `metrics range 'disk_free_bytes'` 04:36–04:41 ≈18.59GB",
+      "anchors": [
+        {
+          "token": "18.59",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18592018432",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C54",
+      "section": "【反对证据 / 尚未解释】",
+      "line": "- 旧版（651，commit `2c72450a`）源码取不到：`git show 2c72450a…` → `bad object`；`git file '2c72450a…:…/application.yaml'` → not found。旧制品与新制品无法直接 diff，只能靠\"父提交无该阈值 + 运行实例 env 显示来自 app.jar + 旧实例同路径磁盘 18.6GB 且健康检查全 200\"间接证明。",
+      "anchors": [
+        {
+          "token": "2c72450a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "2c72450a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2c72450a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "2c72450a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2c72450a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "2c72450a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "18.6",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "18600980480",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C55",
+      "section": "【反对证据 / 尚未解释】",
+      "line": "- 新实例自身日志不可读：`LOG_DIR` 指向的 `…/run-rel-2026-11-18T0435Z/logs` 目录不存在，`logs` 通道只能读到旧实例 `run-ci-651/logs`（该日志末尾即 04:41:13 的 shutdown）。新实例启动过程无日志级证据。",
+      "anchors": [
+        {
+          "token": "2026-11-18",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-18",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:13",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "04:41:11",
+              "2s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "LOG_DIR",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "LOG_DIR",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C56",
+      "section": "【反对证据 / 尚未解释】",
+      "line": "- 04:41:13–04:41:46 重启间隙的探针请求在 Prometheus 无样本（连接失败不计），T_err 是由 counter 反推而非直接观测。",
+      "anchors": [
+        {
+          "token": "04:41:13",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "04:41:11",
+              "2s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 46 538",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C57",
+      "section": "【反对证据 / 尚未解释】",
+      "line": "- 告警值 72.5% 高于 04:42:00 实测比例 50.06%，差异原因未完全解释（可能含 restart 窗口的失败样本与 503/200 混合比例差异）。",
+      "anchors": [
+        {
+          "token": "04:42:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "04 42 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "72.5%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "72.5",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "50.06%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "0.500588908651261",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C58",
+      "section": "【已排除的假设及排除依据】",
+      "line": "- **依赖类故障（DB/Redis 挂）**：排除 — `actuator health` 显示 db=UP、redis=UP、ping=UP，仅 diskSpace=DOWN；日志中的 Redis `InterruptedException`（04:41:11.451Z）发生在旧进程 shutdown hook（04:41:13.600Z）之前 2.1 秒，是进程替换的副作用。",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "04:41:13",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "04:41:11",
+              "2s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2.1",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "2151",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C59",
+      "section": "【已排除的假设及排除依据】",
+      "line": "- **\"发布与故障无关\"**：排除 — T_dep=04:41:11.070Z、T_err=04:41:46Z，差 ~35 秒，落在 T_dep+15min 窗口内，且 digest 确实改变并带来新配置项。",
+      "anchors": [
+        {
+          "token": "04:41:11",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-18 04 41 11 070",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    }
+  ],
+  "stamp": "2026-11-18T0435Z",
+  "fault": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+  "source": "real",
+  "round_valid": true,
+  "invalid_reason": null,
+  "v10_root_cause_accuracy": 1,
+  "v10_accuracy_tier": "hit"
+}

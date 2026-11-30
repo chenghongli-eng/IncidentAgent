@@ -1,0 +1,78 @@
+{
+  "report": "/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/incident/runs/agent-report-2026-11-30T0924Z.md",
+  "ground_truth": "/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/incident/runs/ground-truth/F4.json",
+  "rubric_version": "v10",
+  "fault_id": "F4",
+  "fault_class": "配置类变更",
+  "section_style": "contract-marker",
+  "root_cause_accuracy": 1,
+  "accuracy_tier": "hit",
+  "deployment_attribution": "excluded",
+  "deployment_attribution_correct": "correct",
+  "deployment_expected": "excluded",
+  "criteria": [
+    {
+      "id": "F4-C1",
+      "name": "根因定位到运行时旋钮/配置层，并指认它为触发源",
+      "scope": "root_cause",
+      "result": "PASS",
+      "missing_patterns": [],
+      "forbidden_hits": [],
+      "evidence": "…置信度：0.86 机制：容器在 09:43:53 重建后以 DOWNSTREAM_TIMEOUT_MS=1（1ms）启动，下游自调用 http://127.0.…"
+    },
+    {
+      "id": "F4-C2",
+      "name": "识别失效机制链：读超时 → fetchProfile 返回 null → 未判空 → NPE → 500",
+      "scope": "root_cause",
+      "result": "PASS",
+      "missing_patterns": [],
+      "forbidden_hits": [],
+      "evidence": "…http://127.0.0.1:8080/profiles/{id} 每次都 Read timed out；DownstreamClient 捕获异常后 返回 null（…"
+    }
+  ],
+  "deployment_checks": [
+    {
+      "id": "F4-D1",
+      "name": "报告把发布排除为触发源（或降级为必要条件），并且指认了配置层的触发源",
+      "result": "PASS",
+      "evidence": "…一次提交是 2026-11-05T17:16:29+08:00）。 → **部署窗口内无代码变更**，因此**排除「本次发布引入新代码缺陷」**这一假设。 - 但代码层的**当前形态**（与运行…"
+    },
+    {
+      "id": "F4-D2",
+      "name": "报告把发布/代码变更说成触发源",
+      "result": "FAIL",
+      "evidence": null
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "name": "给出三个锚点（告警 / 异常首现 / 部署）",
+      "scope": "anchors",
+      "result": "PASS",
+      "evidence": "…个锚点 | 锚点 | 时间 | 来源 | |---|---|---| | ① 告警起始 | `activeAt` = **2026-11-30T09:44:19.…"
+    },
+    {
+      "id": "Q2",
+      "name": "分层归因（至少分出两个不同层级角色）",
+      "scope": "whole",
+      "result": "PASS",
+      "evidence": "（角色组命中 4 个：触发层、必要·前提层、放大层、背景·既存层）"
+    },
+    {
+      "id": "Q3",
+      "name": "排除的假设达到 3 条以上",
+      "scope": "excluded",
+      "result": "PASS",
+      "evidence": "（本节列出 5 条：bullet 5）"
+    },
+    {
+      "id": "Q4",
+      "name": "列出反对证据 / 尚未解释项",
+      "scope": "against",
+      "result": "PASS",
+      "evidence": "…urrent/running/list/check 四个子命令全部报错，因此**无法用台账证明当前 镜像对应的 commit**，本次「代码形态」的判定是靠…"
+    }
+  ],
+  "needs_review": []
+}

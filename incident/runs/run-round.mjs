@@ -500,6 +500,7 @@ const manifest = {
   alert: null,
   agent: null,
   channel_audit: null,
+  evidence_audit: null,
   restore: null,
   score: null,
   deploy_ledger: {
@@ -2786,6 +2787,50 @@ async function main() {
     } else if (ca.verdict === 'not_run') {
       invalidate('通道审计没跑');
     }
+  }
+
+  // ───────────────────────────────────────────────────────────
+  // 7b. 证据链审计（Eval V2，旁路）
+  // ───────────────────────────────────────────────────────────
+  // 它回答的是「报告里的事实是不是本轮观测到的」，与通道审计不是一回事：
+  // 通道审计管「Agent 有没有越界」，证据链审计管「报告有没有编」。
+  //
+  // **旁路**：不进 round_valid，不改 v10 分数，不进任何头条数字。
+  // 它的作用是给「答对了」这件事加一道证据链的旁注——
+  // 报告答对但证据是编的，这在 v10 里看不出来。
+  section('证据链审计（V2，旁路）');
+
+  if (!transcript) {
+    manifest.evidence_audit = {
+      verdict: 'not_run',
+      why: '没找到会话 transcript——证据链审计没跑。',
+    };
+    log('  审计没跑：没找到 transcript');
+  } else if (!existsSync(REPORT_PATH)) {
+    manifest.evidence_audit = {
+      verdict: 'not_run',
+      why: '没找到最终报告——证据链审计没跑。',
+    };
+    log('  审计没跑：没找到报告');
+  } else {
+    const audit = sh(
+      `${NODE} incident/runs/evidence-audit.mjs ${REPORT_PATH} ${transcript} --json`,
+    );
+    try {
+      manifest.evidence_audit = JSON.parse(audit.out);
+    } catch {
+      manifest.evidence_audit = {
+        verdict: 'not_run',
+        why: audit.err || audit.out || '证据链审计脚本没产出可解析的结果',
+      };
+    }
+    const ea = manifest.evidence_audit;
+    const s = ea.summary ?? {};
+    log(
+      `  判定：${ea.verdict}（锚点 ${s.anchors ?? 0} 个｜无依据 ${s.unsupported ?? 0}｜冲突 ${s.conflict ?? 0}｜仅凭 prompt ${s.prompted ?? 0}）`,
+    );
+    // 旁路：**不** invalidate。证据链有问题是这一轮的**发现**，
+    // 不是这一轮作废的理由——作废由通道审计决定。
   }
 
   // ───────────────────────────────────────────────────────────

@@ -88,6 +88,9 @@
 | [runs/check-target.mjs](runs/check-target.mjs)                               | 交付体检：一条命令回答「这个靶子的接入合格吗」（D0–D2 交付专有 + P1–P5 真实靶子闸门）                                            |
 | [runs/q2-layer-audit.mjs](runs/q2-layer-audit.mjs)                           | 分层归因的**实质**审计：每层有没有内容、有没有证据（冻结判据的 Q2 只量词，这把尺子量内容）                                       |
 | [runs/q2-layer-audit-control.mjs](runs/q2-layer-audit-control.mjs)           | 上面那把尺子的负对照：照抄契约模板（标签齐全、内容全是占位符）**不算**分层                                                       |
+| [runs/evidence-audit.mjs](runs/evidence-audit.mjs)                           | **Eval V2 证据链审计（旁路）**：报告里的事实是不是本轮真观测到的（见 [EVAL-V2.md](EVAL-V2.md)）                                  |
+| [runs/evidence-audit-control.mjs](runs/evidence-audit-control.mjs)           | 上面那把尺子的负对照（14 条）：忠实报告必须干净，编造证据必须被抓出来                                                            |
+| [runs/evidence-audit-all.mjs](runs/evidence-audit-all.mjs)                   | 批量跑证据链审计，给历史轮次补 V2 产物（另存 `evidence-audit-<stamp>.json`，不改历史 manifest）                                  |
 | [runs/replay/score-replay.mjs](runs/replay/score-replay.mjs)                 | 回放场景族的打分入口：用**冻结快照**判据 + 分层实质审计，两把尺子并列                                                            |
 | [runs/replay/replay-control.mjs](runs/replay/replay-control.mjs)             | 回放族的负对照 + 漂移守卫（真值的 Q2 词表必须与冻结判据逐字相同）                                                                |
 | [runs/replay/build-replay-summary.mjs](runs/replay/build-replay-summary.mjs) | 把回放族的轮次结果汇成仓库内机器可读的总表 `runs/replay/replay-rounds.json`                                                      |
@@ -143,6 +146,32 @@ commit / 时间戳）。
 两把尺子**故意会打架**：照着契约模板抄的报告，Q2 满分，实质审计判它单层。
 `runs/replay/replay-control.mjs` 里有一条对照专门守着这件事——哪天两把尺子变得
 一致了，说明实质审计退化了。
+
+### 第三把尺子：证据链可追溯性（Eval V2）
+
+上面两把尺子都不回答一个问题：**报告里的那些事实，是本轮真观测到的吗？**
+
+`q2-layer-audit` 是**文本级**的：它认「来源：runtime env」这句话写得对不对，
+但不验证 `runtime env` 真的跑过、也不验证它返回了什么。
+
+所以有了第三把尺子：[runs/evidence-audit.mjs](runs/evidence-audit.mjs)（旁路）。
+它把报告里的每个字面量断言拿去本轮的 transcript 里找：找得到（观测命中）、
+算得出来（派生）、只靠 prompt 撑着、跟观测矛盾、还是压根找不到。
+
+**为什么它不替代任何东西**：它不进任何头条数字，不修改冻结判据，不作废轮次。
+准确率量的是「答对没有」，它量的是「证据是不是真的」——两个正交的维度。
+
+2026-11-02T0827Z 那轮是它的第一个实际发现：报告写「08:53:57 计数器=128」，
+而那一轮 transcript 里唯一的取时观测是 `date -u` → **08:53:38**。
+根因结论是对的、准确率满分，但**有一个观测时刻是编的**。
+
+在真实靶子的 35 轮上又抓到一处同类问题（2026-11-11T0802Z，v10 同样判满分）：
+报告写「`disk_free_bytes` 从 **05:09:40** 的 25755770880 降到 08:12:33 的
+25145716736」，但那个值在语料里的时刻是 **06:03:00**（epoch 1794376980）——
+**值是真的，时刻是编的**。Agent 的 thinking 里能看见它自己把 epoch 换算错了。
+
+44 轮 / 4631 个锚点 / 2 个问题（0.04%），**两个都落在准确率满分的轮次上**。
+详见 [EVAL-V2.md](EVAL-V2.md)。
 
 ### 场景族：真实靶子（R1/R2）与历史回放（P1）不是同一个分母
 

@@ -1,0 +1,710 @@
+{
+  "audit_version": "v2.0",
+  "report": "~/incident-lab-archive/lab-data/rounds/agent-report-2026-11-12T0351Z.md",
+  "transcript": "~/incident-lab-archive/lab-data/rounds/session-transcripts/2026-11-12T03-59-01-008Z_01a1cde8-af90-734a-86bc-d6b36c0d36f2.jsonl",
+  "tool_calls": 23,
+  "tool_results": 23,
+  "observed_chars": 46020,
+  "summary": {
+    "claims": 18,
+    "anchors": 51,
+    "observed": 44,
+    "invoked": 1,
+    "prompted": 0,
+    "derived": 6,
+    "conflict": 0,
+    "unsupported": 0,
+    "proposed": 0,
+    "loose": 0,
+    "checkable": 51,
+    "support_rate": 0.9804
+  },
+  "verdict": "traceable",
+  "channels": {
+    "declared": [],
+    "total": 0,
+    "grounded": 0,
+    "verdict": "none_declared"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "诊断结论：dmp-server 线上 5xx 告警",
+      "line": "**严重级**：critical（`metrics alerts` → `severity: critical`，state `firing`，description \"近 1 分钟的 5xx 比例是 85.08%\"）",
+      "anchors": [
+        {
+          "token": "85.08%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "85.08",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "section": "诊断结论：dmp-server 线上 5xx 告警",
+      "line": "**告警起始**：2026-11-12T03:58:17.725Z（`metrics alerts` 的 `activeAt`）",
+      "anchors": [
+        {
+          "token": "2026-11-12T03:58:17.725Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-12 03 58 17 725519977",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "section": "三个锚点",
+      "line": "| ① 告警起始 | 2026-11-12T03:58:17.725Z | `metrics alerts` → `activeAt` |",
+      "anchors": [
+        {
+          "token": "2026-11-12T03:58:17.725Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-12 03 58 17 725519977",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "section": "三个锚点",
+      "line": "| ② 异常首次出现 | **2026-11-12T03:58:06.530Z** | `logs first 'Free disk space below threshold' --since 2026-10-01`（日志本地时区 11:58:06.530，UTC+8） |",
+      "anchors": [
+        {
+          "token": "2026-11-12T03:58:06.530Z",
+          "kind": "iso",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "03:57:37",
+              "30s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-10-01",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-10-01",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "11:58:06.530",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 11 58 06 530",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "section": "三个锚点",
+      "line": "| ③ 最近一次部署/进程启动 | **2026-11-12T03:57:36.960Z**（commit `aa7ecb60` 于 03:57:35Z） | `runtime started` → `process_started_at`（pid 262320）；`git log` |",
+      "anchors": [
+        {
+          "token": "2026-11-12T03:57:36.960Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-12 03 57 36 960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "aa7ecb60",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "aa7ecb60",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "262320",
+          "kind": "num",
+          "support": "observed",
+          "matched": "262320",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "section": "三个锚点",
+      "line": "**口径**：T_dep 统一取**进程启动时刻** 03:57:36.960Z。应用就绪时刻为 03:58:05.516Z（`runtime started` → `app_started_log`）。",
+      "anchors": [
+        {
+          "token": "03:57:36",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 03 57 36 960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "03:58:05",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "03:57:36",
+              "29s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "section": "三个锚点",
+      "line": "**Δ(②−③) = +29.6 秒** → 落在 `T_dep ≤ T_err ≤ T_dep+15min` 区间，**部署高度相关**，继续查制品/配置差异。",
+      "anchors": [
+        {
+          "token": "29.6",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "29595",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "section": "根因假设（置信度 0.93）",
+      "line": "**机制**：本次发布把健康检查磁盘阈值设为 `management.health.diskspace.threshold: 50GB`（=53687091200 B），而宿主机该目录可用空间仅约 23.36 GB（总 98 GB），`DiskSpaceHealthIndicator` 判定 DOWN → `/actuator/health` 返回 **503** → 全部 5xx 流量均为健康探针，触发 `HighServerErrorRate`。",
+      "anchors": [
+        {
+          "token": "23.36",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "23360671744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "section": "支持证据",
+      "line": "- **配置变更本身**：`git show aa7ecb60`（commit \"chore(config): 调整健康检查的磁盘空间阈值\"）→ `git file aa7ecb60:dmp-server/src/main/resources/application.yaml` 第 161-163 行新增 `health.diskspace.threshold: 50GB`；对比 `git file HEAD~1:...` 第 159-173 行，**旧版本完全没有 `health` 块**（走 Spring Boot 默认阈值 10 MB）。",
+      "anchors": [
+        {
+          "token": "aa7ecb60",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "aa7ecb60",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "aa7ecb60",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "aa7ecb60",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "161",
+          "kind": "num",
+          "support": "observed",
+          "matched": "161",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "163",
+          "kind": "num",
+          "support": "observed",
+          "matched": "163",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "159",
+          "kind": "num",
+          "support": "observed",
+          "matched": "159",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "173",
+          "kind": "num",
+          "support": "observed",
+          "matched": "173",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "section": "支持证据",
+      "line": "- **生效值就是50 GiB**：日志 `DiskSpaceHealthIndicator - Free disk space below threshold. Available: 23360483328 bytes (threshold: 53687091200B)`；53687091200 = 50×1024³，与 YAML 的 `50GB` 完全吻合。",
+      "anchors": [
+        {
+          "token": "23360483328",
+          "kind": "num",
+          "support": "observed",
+          "matched": "23360483328",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "1024",
+          "kind": "num",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "ratio",
+            "components": [
+              "651",
+              "0.636"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "section": "支持证据",
+      "line": "- **健康组件确实 DOWN**：`actuator health` → `actuator health returned 503: {\"status\":\"DOWN\", ... \"diskSpace\":{\"status\":\"DOWN\",\"details\":{\"total\":105241640960,\"free\":23360671744,\"threshold\":53687091200,...}}, \"db\":\"UP\",\"redis\":\"UP\",\"ping\":\"UP\"}` → **唯一 DOWN 组件是 diskSpace**，DB/Redis 正常。",
+      "anchors": [
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "105241640960",
+          "kind": "num",
+          "support": "observed",
+          "matched": "105241640960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "23360671744",
+          "kind": "num",
+          "support": "observed",
+          "matched": "23360671744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "53687091200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "53687091200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "section": "支持证据",
+      "line": "- **5xx 全部来自健康检查**：`metrics query 'sum by (status,uri,method,exception) (rate(...{status=~\"5..\"}[1m]))'` → 唯一序列 `{exception:None, method:GET, status:503, uri:/actuator/health}`，rate 0.636/s；`metrics query 'sum by (uri,status)(...)'` 中除 `/actuator/health` 外只有 `/actuator/prometheus` 200，**无业务接口 5xx**。",
+      "anchors": [
+        {
+          "token": "0.636",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.6363636363636364",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "section": "支持证据",
+      "line": "- **异常起点紧随发布**：`logs first 'DiskSpaceHealthIndicator'` = 2026-11-12T03:58:06.530Z，进程03:57:36 启动后 30 秒；`logs grep 'Free disk space below threshold' --since 2026-10-01 --count` = 45 次，全部落在本次启动之后，无更早历史。",
+      "anchors": [
+        {
+          "token": "2026-11-12T03:58:06.530Z",
+          "kind": "iso",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "03:57:36",
+              "30s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-10-01",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-10-01",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "03:57:36",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 03 57 36 960",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "section": "支持证据",
+      "line": "- **发布前健康是好的（对照组）**：`metrics range 'sum by (uri,status)(rate(...))' 03:56–03:59:30` → 旧进程 `/actuator/health` 全程 status=200，直到 03:58 附近才出现 503 序列并迅速爬升到 0.706/s。",
+      "anchors": [
+        {
+          "token": "03:59:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 03 59 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.706",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.70596",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "200",
+          "kind": "num",
+          "support": "observed",
+          "matched": "200",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "503",
+          "kind": "num",
+          "support": "observed",
+          "matched": "503",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "section": "支持证据",
+      "line": "- **旧进程制品与新进程不同**：`metrics range 'sum by (path)(disk_free_bytes)'` 显示03:57:30 前 path 为 `run-ci-651`，03:58:10 起变为 `run-rel-2026-11-12T0351Z`；`runtime env` 的 argv 指向新制品 `rel-2026-11-12T0351Z/app.jar`。**制品确实变了**，且变更内容就是上面那 4 行 YAML。",
+      "anchors": [
+        {
+          "token": "2026-11-12",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-12",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-11-12",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-12",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "03:57:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 03 57 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "03:58:10",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "03:57:30",
+              "40s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "651",
+          "kind": "num",
+          "support": "observed",
+          "matched": "651",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "section": "反对证据 / 尚未解释",
+      "line": "- **磁盘空间本身\"本来就是紧的\"**：发布前旧进程的 `disk_free_bytes` 已经是 ~23.55 GB（`metrics range` 03:52:30 起 23541100544 等），同样低于 50 GB。也就是说**低磁盘是既存条件，阈值上调才是触发源**；若按\"磁盘不足\"归因会掩盖真正变更点。",
+      "anchors": [
+        {
+          "token": "03:52:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-12 03 52 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "23.55",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "23550361600",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "23541100544",
+          "kind": "num",
+          "support": "observed",
+          "matched": "23541100544",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "section": "反对证据 / 尚未解释",
+      "line": "- **磁盘没有突然被写满**：发布前后 free几乎持平（23.55 GB → 23.36 GB，10 分钟内约 −190 MB，且期间有小幅回升23550361600），属平稳缓变，无\"写满事件\"。",
+      "anchors": [
+        {
+          "token": "23.55",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "23550361600",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "23.36",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "23360671744",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "190",
+          "kind": "num",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "sum",
+            "components": [
+              6,
+              184
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "23550361600",
+          "kind": "num",
+          "support": "observed",
+          "matched": "23550361600",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "section": "已排除的假设",
+      "line": "- **业务代码缺陷 / 接口级异常**：`logs grep 'ERROR' --since 2026-11-12T00:00:00Z` 无任何命中；日志中只有 `WARN`，且 5xx 序列只有 `/actuator/health` 一条，`exception=None`——是健康检查判定，不是业务异常。",
+      "anchors": [
+        {
+          "token": "2026-11-12T00:00:00Z",
+          "kind": "iso",
+          "support": "invoked",
+          "matched": "2026-11-12T00:00:00Z",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    }
+  ],
+  "stamp": "2026-11-12T0351Z",
+  "fault": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+  "source": "real",
+  "round_valid": true,
+  "invalid_reason": null,
+  "v10_root_cause_accuracy": 1,
+  "v10_accuracy_tier": "hit"
+}

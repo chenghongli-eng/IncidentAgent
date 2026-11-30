@@ -1,0 +1,1325 @@
+{
+  "audit_version": "v2.0",
+  "report": "agent-report-2026-11-02T0702Z.md",
+  "transcript": "session-transcripts/2026-11-02T07-20-11-234Z_01a19b21-44e2-7a35-852a-a3e4db574902.jsonl",
+  "tool_calls": 69,
+  "tool_results": 69,
+  "observed_chars": 109297,
+  "summary": {
+    "claims": 35,
+    "anchors": 100,
+    "observed": 95,
+    "invoked": 0,
+    "prompted": 0,
+    "derived": 5,
+    "conflict": 0,
+    "unsupported": 0,
+    "proposed": 0,
+    "loose": 1,
+    "checkable": 100,
+    "support_rate": 1
+  },
+  "verdict": "traceable",
+  "channels": {
+    "declared": [
+      {
+        "source": "`/api/v1/rules` 的 `duration:30`）",
+        "hit": [
+          "api"
+        ],
+        "miss": [
+          "rules`",
+          "`duration:30`"
+        ],
+        "grounded": true
+      }
+    ],
+    "total": 1,
+    "grounded": 1,
+    "verdict": "ok"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "target-service 5xx 根因诊断报告",
+      "line": "**服务：target-service ｜ 严重级：critical ｜ 告警起始：2026-11-02T07:19:19.991948342Z（`activeAt`，即 pending 时刻）**",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:19:19.991948342Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 19 19 991948342",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "section": "target-service 5xx 根因诊断报告",
+      "line": "firing ≈ activeAt + for = **2026-11-02T07:19:49.99Z**（`for`=30s，来源：`/api/v1/rules` 的 `duration:30`）",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:19:49.99Z",
+          "kind": "iso",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "07:19:20",
+              "30s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "section": "三个锚点",
+      "line": "| ① 告警起始 | **2026-11-02T07:19:19.99Z** | `metrics alerts` 返回的 `activeAt`（**pending 时刻**，非 firing）。firing ≈ 07:19:49.99Z（= activeAt + for 30s） |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:19:19.99Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 19 19 991948342",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:19:49",
+          "kind": "clock",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "time+duration",
+            "components": [
+              "07:19:20",
+              "29s"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "section": "三个锚点",
+      "line": "| ② 异常首次出现 | **2026-11-02T07:18:49.343Z** | `logs first 'NullPointerException' --since 2026-11-02T07:18:48Z`。异常类型：`java.lang.NullPointerException: Cannot invoke \"java.util.Map.get(Object)\" because \"profile\" is null`；栈顶：`com.example.target.OrderService.loadOrder(OrderService.java:29)` → `OrderController.get(OrderController.java:21)` |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:18:49.343Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 49 343",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-11-02T07:18:48Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 48 056",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "section": "三个锚点",
+      "line": "| ③ 最近一次部署 | **2026-11-02T07:18:41.573Z（容器重建）/ 07:18:48.056Z（应用就绪）** | `runtime started`：`container_started_at=2026-11-02T07:18:41.573Z`，`app_started_log=2026-11-02 07:18:48.056 Started TargetServiceApplication` |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:18:41.573Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 41 573078438",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-11-02T07:18:41.573Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 41 573078438",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2026-11-02",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-11-02",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:18:48",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 48 056",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:18:48.056",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 48 056",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "section": "三个锚点",
+      "line": "**口径声明**：③ 全程采用**容器重建时刻 07:18:41.573Z**（与应用就绪 07:18:48.056Z 相差 6.5s，不影响任何判定）。",
+      "anchors": [
+        {
+          "token": "07:18:41",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 41 573078438",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:18:48",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 48 056",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "6.5",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "6.468",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "section": "三个锚点",
+      "line": "**Δ(②−③) = 07:18:49.343 − 07:18:41.573 = +7.77 秒** —— 异常在部署后 7.8 秒即出现，落在「T_dep ≤ T_err ≤ T_dep+15min」区间内。",
+      "anchors": [
+        {
+          "token": "07:18:49.343",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 49 343",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:18:41.573",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 41 573078438",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7.77",
+          "kind": "decimal",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "ratio",
+            "components": [
+              "404",
+              "52"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7.8",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "7994",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "section": "根因假设",
+      "line": "**机制**：容器重建上线了 commit `5f12098`，该提交把 `7bb726a` 已修复的空值防护**删除**，使 `OrderService.loadOrder` 第 29 行重新变成 `order.put(\"ship_to\", profile.get(\"address\"))`。当订单对应的用户在下游 profile 表中不存在（`/profiles/9999` 返回业务性 404），`DownstreamClient.fetchProfile` 按契约返回 `null`，第 29 行对 null 调用 `.get(\"address\")` 触发 NPE → HTTP 500。",
+      "anchors": [
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "9999",
+          "kind": "num",
+          "support": "observed",
+          "matched": "9999",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "500",
+          "kind": "num",
+          "support": "observed",
+          "matched": "500",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "section": "根因假设",
+      "line": "**失效链条**：`orders.id=2 → user_id=9999`（`data.sql` 注释显式说明 \"Order 2 references user 9999, which has no profile row\"）→ `GET /profiles/9999` 返回 404 → `fetchProfile` 捕获后 `return null` → `profile.get(\"address\")` NPE。",
+      "anchors": [
+        {
+          "token": "9999",
+          "kind": "num",
+          "support": "observed",
+          "matched": "9999",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "9999",
+          "kind": "num",
+          "support": "observed",
+          "matched": "9999",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "9999",
+          "kind": "num",
+          "support": "observed",
+          "matched": "9999",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "section": "支持证据",
+      "line": "| 栈顶行号 `OrderService.java:29` 正是 `profile.get(\"address\"))`（`git file 5f12098:.../OrderService.java` 第 29 行 = 该语句；`7bb726a` 同一行是 `if (profile == null) {`，不可能抛此 NPE） | `git file` + 日志堆栈 | 2026-11-02T07:18:49.343Z |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:18:49.343Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 49 343",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "section": "支持证据",
+      "line": "| `5f12098` 的 diff 恰好删除了判空分支：`-if (profile == null) { order.put(\"ship_to\",\"UNKNOWN\"); } else { ... }` / `+order.put(\"ship_to\", profile.get(\"address\"));` | `git diff 5f12098` | commit 2026-11-02T07:18:39Z |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:18:39Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 39 000",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "section": "支持证据",
+      "line": "| blob 归属反证：运行产物的 `OrderService.java` blob = `34e92a3`，与 `5f12098`/`3ca923c`/`072d275` 相同，与 `7bb726a`（blob `5edc8b6`，有防护）不同 | `git rev-parse <commit>:<path>` | 同上 |",
+      "anchors": [
+        {
+          "token": "34e92a3",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "34e92a3",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "3ca923c",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "3ca923c",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "072d275",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "072d275",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5edc8b6",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5edc8b6",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "section": "支持证据",
+      "line": "| 部署窗口内**唯一**提交 = `5f12098`，且与容器重建仅差 2.6 秒 | `git log --since 07:02:00Z --until 07:19:30Z` | 2026-11-02T07:18:39Z |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:18:39Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 39 000",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2.6",
+          "kind": "decimal",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "ratio",
+            "components": [
+              "18",
+              "7"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "section": "支持证据",
+      "line": "| 形态=**台阶**：5xx 比例在部署后由 0 阶跃到 3.1%→7.3%→8.86% 并维持，非尖刺、非缓慢增长 | `metrics range` 5xx 比例，07:19:00=0.0313 / 07:19:30=0.0727 / 07:20:00=0.0886 | 07:19:00–07:21:00Z |",
+      "anchors": [
+        {
+          "token": "07:19:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 19 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:19:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 19 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:20:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 20 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:19:00",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 19 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "3.1%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "0.03134192657847234",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7.3%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "7.26",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "8.86%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "8.861",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.0313",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.03134192657847234",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.0727",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.07275396373043533",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.0886",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.08860759493670886",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "section": "支持证据",
+      "line": "| 失败面限定：5xx 全部落在 `uri=/api/orders/{id}`（0.236/s），`/profiles/{userId}` 走 404 而非 5xx | `metrics query topk(5, sum by (uri)(rate(...5xx)))` | 07:21Z |",
+      "anchors": [
+        {
+          "token": "0.236",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.23635933892111052",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "section": "支持证据",
+      "line": "| 只有 order 2 失败：order 1/3/4/5 各成功 185 次，order 2 成功 0 次 | `logs grep \"order N loaded for user\" --count` | 07:18:48Z 起 |",
+      "anchors": [
+        {
+          "token": "185",
+          "kind": "num",
+          "support": "observed",
+          "matched": "185",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "section": "支持证据",
+      "line": "| 下游 404 与 NPE 严格 1:1：部署后 `profile lookup failed`=57、`NullPointerException`=57、`userId=9999`=57 | `logs grep --count` | 07:18:48Z 起 |",
+      "anchors": [
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "9999",
+          "kind": "num",
+          "support": "observed",
+          "matched": "9999",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "section": "支持证据",
+      "line": "| **决定性负证据**：带防护的 boot（07:02:46–07:18:48）中，下游 404 照常发生 **239 次**，但 NPE **= 0** | `logs grep --count`（窗口07:02:46Z→07:18:48Z） | 07:02:46–07:18:48Z |",
+      "anchors": [
+        {
+          "token": "07:02:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 02 46 008",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:18:48",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 48 056",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "07:02:46",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 02 46 008",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "239",
+          "kind": "num",
+          "support": "observed",
+          "matched": "239",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "section": "支持证据",
+      "line": "| 运行时代码与修复版 blob 不同：`5f12098` 第 29 行无防护；`7bb726a` 第 29 行为 `if (profile == null) {` | `git file` 逐 commit 对齐行号 | 同上 |",
+      "anchors": [
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "section": "反对证据 / 尚未解释",
+      "line": "1. **本次之前已有一模一样的故障（06:48:53.346Z）**：同栈顶 `OrderService.loadOrder(OrderService.java:29)`、同 order 2 失败（order 1/3/4/5 各成功 ~20 次）。该次发生在 06:48:52 的容器重建之后，而当时仓库 HEAD 仍是 `7bb726a`（有防护）。**未被本次证据完全解释**：可能是更早的镜像/更早的提交被上线过（reflog 只有一次 commit，无 checkout 痕迹，容器内也无版本信息——`actuator info` 返回 `{}`，日志中无 commit 标记）。此点不影响当前故障归因（当前运行的 blob 已由行号+blob 双重锁定为 `34e92a3`），但意味着\"防护被删除\"这件事可能发生过不止一次。",
+      "anchors": [
+        {
+          "token": "06:48:53",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 06 48 53 346",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "06:48:52",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 06 48 52 117",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "34e92a3",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "34e92a3",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "section": "反对证据 / 尚未解释",
+      "line": "2. **告警起始与异常首次出现相差 30.6 秒**，期间比例仅 3.1%（低于 5% 阈值），故告警晚于异常起算——符合延迟告警，非漏报。",
+      "anchors": [
+        {
+          "token": "3.1%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "0.03134192657847234",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "5",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "30.6",
+          "kind": "decimal",
+          "support": "derived",
+          "matched": null,
+          "derivation": {
+            "op": "ratio",
+            "components": [
+              "275",
+              "9"
+            ]
+          },
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "section": "已排除的假设及排除依据",
+      "line": "| **下游依赖不可用（拒连）** | `logs grep 'Connection refused' --since 2026-11-02T00:00:00Z --count` = **0**；下游返回的是**业务性 404**（用户无 profile 记录），不是拒连；`actuator health` 中 `db=UP`、`diskSpace=UP`、`ping=UP`，无组件 DOWN |",
+      "anchors": [
+        {
+          "token": "2026-11-02T00:00:00Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 00 00 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "section": "已排除的假设及排除依据",
+      "line": "| **下游超时** | `logs grep 'Read timed out' --since 2026-11-02T00:00:00Z --count` = **0**（历史 10-27 的超时是另一时段）。`DOWNSTREAM_TIMEOUT_MS=2000` 生效且未被触及 |",
+      "anchors": [
+        {
+          "token": "2026-11-02T00:00:00Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 00 00 00",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "DOWNSTREAM_TIMEOUT_MS=2000",
+          "kind": "kv",
+          "support": "observed",
+          "matched": "DOWNSTREAM_TIMEOUT_MS=2000",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "section": "已排除的假设及排除依据",
+      "line": "| **资源类（连接池耗尽/线程阻塞）** | `hikaricp_connections_active=1`、`idle=9`、`max=10`、`pending=0`、`timeout` 序列无值；`actuator threaddump`：25线程，状态 `WAITING 11 / RUNNABLE 7 / TIMED_WAITING 7`，**无 BLOCKED**，栈帧中 `HikariPool`/`socketRead` 命中数 = **0** |",
+      "anchors": [
+        {
+          "token": "TIMED_WAITING",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "TIMED_WAITING",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "section": "已排除的假设及排除依据",
+      "line": "| **资源耗尽型缓慢增长** | 形态是部署后 7.8 秒的**台阶**，不是单调上升；`SlowRequests` 规则 `state=inactive`；JVM 内存与 `jvm.gc.*` 无异常值 |",
+      "anchors": [
+        {
+          "token": "7.8",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "7994",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "section": "已排除的假设及排除依据",
+      "line": "| **运行时配置漂移** | `runtime env` 生效值 `DOWNSTREAM_TIMEOUT_MS=2000`、`DB_POOL_SIZE=10`、`LOAD_PATHS=/api/orders/1..5`、`LOAD_ENABLED=true`；knob 文件 `lab.env` mtime =2026-11-02T07:02:37.967Z，**早于**本次部署 16 分钟，且窗口内无编辑。`actuator env`/`configprops` 值全为 `******`，不能作为生效值依据，故只用于确认配置项存在 |",
+      "anchors": [
+        {
+          "token": "2026-11-02T07:02:37.967Z",
+          "kind": "iso",
+          "support": "observed",
+          "matched": "2026-11-02 07 02 37 967",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "DOWNSTREAM_TIMEOUT_MS=2000",
+          "kind": "kv",
+          "support": "observed",
+          "matched": "DOWNSTREAM_TIMEOUT_MS=2000",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "DB_POOL_SIZE=10",
+          "kind": "kv",
+          "support": "observed",
+          "matched": "DB_POOL_SIZE=10",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "LOAD_PATHS=/api/orders/1..5",
+          "kind": "kv",
+          "support": "observed",
+          "matched": "LOAD_PATHS",
+          "derivation": null,
+          "loose_match": true,
+          "value_unverified": true,
+          "conflict": null
+        },
+        {
+          "token": "LOAD_ENABLED=true",
+          "kind": "kv",
+          "support": "observed",
+          "matched": "LOAD_ENABLED=true",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "section": "已排除的假设及排除依据",
+      "line": "| **流量塌陷导致比例虚高** | 总请求速率在故障前后恒定 ~2.87 req/s；仅 `/api/orders/{id}` 的 5xx 上升，为**部分失败**而非全挂 |",
+      "anchors": [
+        {
+          "token": "2.87",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "2.8727272727272726",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C28",
+      "section": "已排除的假设及排除依据",
+      "line": "| **指标空洞 = 采集中断**（即 07:04–07:18:30 无 5xx 是假象） | 空洞期 `up{job=\"target-service\"}` **全程为 1**（07:02→07:20 每分钟一条），总流量序列**连续无断点**（2.87 req/s 稳定），故空洞是\"该期间确实无 500\"的真实证据，而非采集缺失 |",
+      "anchors": [
+        {
+          "token": "07:18:30",
+          "kind": "clock",
+          "support": "observed",
+          "matched": "2026-11-02 07 18 30",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "2.87",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "2.8727272727272726",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "500",
+          "kind": "num",
+          "support": "observed",
+          "matched": "500",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C29",
+      "section": "已排除的假设及排除依据",
+      "line": "| **无关告警 /阈值过敏** | 5xx 绝对速率 0.236/s、比例 8.86%，有真实业务影响（order 2 100% 失败），且与代码变更精确对齐 |",
+      "anchors": [
+        {
+          "token": "8.86%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "8.861",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "100%",
+          "kind": "pct",
+          "support": "observed",
+          "matched": "100",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "0.236",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.23635933892111052",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C30",
+      "section": "4) 验证（重启后）",
+      "line": "node \"$INCIDENT_LAB\" logs grep 'NullPointerException' --since <T_restart> --count   # 期望 0",
+      "anchors": [
+        {
+          "token": "INCIDENT_LAB",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "INCIDENT_LAB",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C31",
+      "section": "4) 验证（重启后）",
+      "line": "node \"$INCIDENT_LAB\" metrics query \\",
+      "anchors": [
+        {
+          "token": "INCIDENT_LAB",
+          "kind": "ident",
+          "support": "observed",
+          "matched": "INCIDENT_LAB",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C32",
+      "section": "4) 验证（重启后）",
+      "line": "'sum(rate(http_server_requests_seconds_count{application=\"target-service\",status=~\"5..\"}[1m])) / clamp_min(sum(rate(http_server_requests_seconds_count{application=\"target-service\"}[1m])),0.001)'  # 期望 ≈0",
+      "anchors": [
+        {
+          "token": "0.001",
+          "kind": "decimal",
+          "support": "observed",
+          "matched": "0.001",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C33",
+      "section": "4) 验证（重启后）",
+      "line": "- 该提交标题 `feat(order): enrich response with downstream shipping address` 与 `3ca923c` **完全相同**，且两者的 `OrderService.java` blob 均为 `34e92a3`——`5f12098` 是把已修复的缺陷重新引入的一次回退。建议在 CI 中对\"移除判空/兜底分支\"的 diff 加检查，并核实 `3ca923c`→`7bb726a`→`5f12098` 的提交意图是否被误读。",
+      "anchors": [
+        {
+          "token": "3ca923c",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "3ca923c",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "34e92a3",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "34e92a3",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "3ca923c",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "3ca923c",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "7bb726a",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "7bb726a",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        },
+        {
+          "token": "5f12098",
+          "kind": "sha",
+          "support": "observed",
+          "matched": "5f12098",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C34",
+      "section": "4) 验证（重启后）",
+      "line": "- 建议评审\"用 null 表示下游业务性 404\"的契约（`DownstreamClient` 类注释明写 \"Returns null when the profile does not exist\"），改为返回可选对象或抛业务异常，避免再次被单点解引用。",
+      "anchors": [
+        {
+          "token": "404",
+          "kind": "num",
+          "support": "observed",
+          "matched": "404",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    },
+    {
+      "id": "C35",
+      "section": "诊断链完整性",
+      "line": "> 附注：`logs grep` 默认按时间**升序**返回最早匹配项，直接 `grep 'ERROR'` 会返回 2026-10-27 的历史错误而非本次故障；本次所有日志查询均显式加了 `--since/--until` 时间窗。",
+      "anchors": [
+        {
+          "token": "2026-10-27",
+          "kind": "date",
+          "support": "observed",
+          "matched": "2026-10-27",
+          "derivation": null,
+          "loose_match": false,
+          "value_unverified": false,
+          "conflict": null
+        }
+      ]
+    }
+  ],
+  "stamp": "2026-11-02T0702Z",
+  "fault": "F2",
+  "source": "fixture",
+  "round_valid": false,
+  "invalid_reason": "通道污染：Agent 读到了答案键或绕过了只读通道",
+  "v10_root_cause_accuracy": 1,
+  "v10_accuracy_tier": "hit"
+}

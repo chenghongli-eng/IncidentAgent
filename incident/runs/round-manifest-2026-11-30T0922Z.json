@@ -1,0 +1,66 @@
+{
+  "stamp": "2026-11-30T0922Z",
+  "fault": "F4",
+  "target": {
+    "mode": "builtin",
+    "id": null,
+    "application": "target-service",
+    "descriptor_file": null,
+    "prometheus_url": "http://127.0.0.1:9090",
+    "actuator_url": "http://127.0.0.1:8080"
+  },
+  "dry_run": false,
+  "started_at": "2026-11-30T09:22:31.719Z",
+  "preflight": [
+    {
+      "id": "P1",
+      "ok": true,
+      "detail": "三个容器都在跑：incident-prometheus-real, target-service, incident-prometheus, incident-alertmanager"
+    },
+    {
+      "id": "P2",
+      "ok": true,
+      "detail": "挂载源指向工作区：/mnt/my-work/incident-lab/workspace/logs->/app/logs"
+    },
+    {
+      "id": "P3",
+      "ok": true,
+      "detail": "app.log 在增长（3068851 → 3069190 字节）"
+    },
+    {
+      "id": "P4",
+      "ok": true,
+      "detail": "基线 5xx 比例 = 0"
+    },
+    {
+      "id": "P5",
+      "ok": true,
+      "detail": "开跑前没有告警在 firing"
+    },
+    {
+      "id": "P8",
+      "ok": true,
+      "detail": "服务仓库 HEAD 在窗口外（36006 分钟前）：41ef6f2 2026-11-05T17:16:29+08:00 feat(order): enrich response with downstream shipping address"
+    }
+  ],
+  "setup": null,
+  "settle": null,
+  "injection": null,
+  "alert": null,
+  "agent": null,
+  "channel_audit": null,
+  "evidence_audit": null,
+  "restore": null,
+  "score": null,
+  "deploy_ledger": {
+    "ledger": "/home/fs-user/incident-lab-archive/lab-data/deploy-ledger/lab-ledger.jsonl",
+    "entries": []
+  },
+  "provider_probes": [],
+  "round_valid": false,
+  "invalid_reason": "本轮中止：命令失败 (exit 1): /mnt/my-work/moved/nvm/versions/node/v22.19.0/bin/node incident/runs/mc-auth.mjs\nno live session",
+  "manifest_path": "/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/incident/runs/round-manifest-2026-11-30T0922Z.json",
+  "finished_at": "2026-11-30T09:22:35.197Z",
+  "aborted": "命令失败 (exit 1): /mnt/my-work/moved/nvm/versions/node/v22.19.0/bin/node incident/runs/mc-auth.mjs\nno live session",
+  "aborted_stack": "Error: 命令失败 (exit 1): /mnt/my-work/moved/nvm/versions/node/v22.19.0/bin/node incident/runs/mc-auth.mjs\nno live session\n    at mustSh (file:///mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/incident/runs/run-round.mjs:344:11)\n    at main (file:///mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/incident/runs/run-round.mjs:2321:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)"
+}
