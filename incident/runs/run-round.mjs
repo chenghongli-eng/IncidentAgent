@@ -51,7 +51,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -95,6 +95,12 @@ const { buildRelease, revertRelease, purgeLabCommits } = await import(
 const { readLedger, COMMIT_AUTHORITY } = await import(
   new URL('../collector/ledger.mjs', import.meta.url).href
 );
+const {
+  grantLogDir,
+  revokeLogDir,
+  refreshWorkspaceCache,
+  readWorkspaceConfig,
+} = await import(new URL('../sandbox/grant-log-dir.mjs', import.meta.url).href);
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const LAB = join(ROOT, 'incident');
@@ -352,6 +358,9 @@ let cookie = null;
 let activeSpec = null;
 let injected = false;
 let restoreDone = false;
+// 本轮临时放行的日志目录（缺口 B）。中止路径也要能撤销，
+// 否则沙箱配置会留下一条轮次级路径，下一轮的 Agent 还能读到上一轮的日志。
+let sandboxGrant = null;
 
 /**
  * 带重试的 fetch。
@@ -634,6 +643,85 @@ function invalidate(reason) {
 
 function fail(msg) {
   throw new Error(msg);
+}
+
+/**
+ * 让运行中的 Miniclaw 服务重新读到刚写进 DB 的工作区配置。
+ *
+ * 实现在 incident/sandbox/grant-log-dir.mjs（和放行/收回放在一起，
+ * 因为它们是同一件事的两半：改 DB + 让服务重新读到）。
+ *
+ * 失败必须抛：缓存没同步 = 沙箱白名单还是旧的 = 这一轮的日志通道是死的，
+ * 跑出来的报告没有日志证据。这一轮要作废，不能当没事。
+ */
+async function refreshWorkspaceConfigCache(reason) {
+  const res = await refreshWorkspaceCache({
+    jid: WS_JID,
+    baseUrl: MINICLAW,
+    cookie,
+  });
+  if (!res.ok) throw new Error(`${res.why}（${reason}）`);
+  return res;
+}
+
+/**
+ * 收回本轮临时放行的日志目录。
+ *
+ * 收回失败**不抛**：轮次主体已经跑完了，这时候第一件事是把情况说出来，
+ * 而不是让整轮崩掉、把已经产出的报告弄丢。但情况必须进 manifest——
+ * 「没收回」是要被人看见的事实（沙箱配置里留着轮次级路径，下一轮就能
+ * 读到上一轮的日志，样本就不独立了）。
+ */
+async function revokeSandboxGrant(reason) {
+  if (!sandboxGrant) return;
+  const grant = sandboxGrant;
+  sandboxGrant = null;
+  const res = revokeLogDir({
+    jid: WS_JID,
+    previousRaw: grant.previousRaw,
+    currentRaw: grant.currentRaw,
+  });
+  manifest.sandbox_grant = {
+    ...(manifest.sandbox_grant ?? {}),
+    revoked_at: new Date().toISOString(),
+    revoke_reason: reason,
+    revoked: !!res.ok,
+    revoke_error: res.ok ? null : (res.why ?? '未知'),
+  };
+  if (res.ok) {
+    log(`  日志目录已收回（${reason}）`);
+    // DB 收回了还不够：运行中的服务手里那份缓存里还留着放行路径。
+    // 不把它同步回去，下一轮的 Agent 照样能读到上一轮的日志。
+    try {
+      await refreshWorkspaceConfigCache('收回后同步缓存');
+      manifest.sandbox_grant.cache_refreshed_after_revoke = true;
+    } catch (err) {
+      manifest.sandbox_grant.cache_refreshed_after_revoke = false;
+      log(`  ⚠ 收回后同步缓存失败：${err.message}`);
+      invalidate(`收回后运行中的服务仍可能握着放行路径：${err.message}`);
+    }
+    // 收回之后还要核一遍配置本身：白名单里不能还留着那条路径。
+    // 「没收回」和「收回了但没同步到运行中的服务」是两回事，两个都要说。
+    try {
+      const raw = readWorkspaceConfig(WS_JID);
+      const paths = raw
+        ? (JSON.parse(raw)?.hostSandbox?.readablePaths ?? [])
+        : [];
+      const still = Array.isArray(paths) && paths.includes(grant.path);
+      manifest.sandbox_grant.still_readable_after_revoke = still;
+      if (still) {
+        log(`  ⚠ 收回后白名单里还有那条路径：${grant.path}`);
+        invalidate(`收回后工作区沙箱白名单里还有本轮路径：${grant.path}`);
+      }
+    } catch (err) {
+      manifest.sandbox_grant.still_readable_after_revoke = null;
+      log(`  ⚠ 收回后核对白名单失败：${err.message}`);
+      invalidate(`收回后没能核对白名单：${err.message}`);
+    }
+  } else {
+    log(`  ⚠ 日志目录没收回（${reason}）：${res.why}`);
+    invalidate(`日志目录没收回：${res.why}`);
+  }
 }
 
 // ── 沙箱就位检查 ─────────────────────────────────────────────────────────────
@@ -2564,6 +2652,97 @@ async function main() {
       `  日志通道已指向运行中的实例：${before ?? '（无）'} → ` +
         `${PROFILE.measuredLogsDir}`,
     );
+
+    // 通道指对了地方，还得**读得到**。
+    //
+    // 缺口 B：沙箱的 readablePaths 里只有上一轮/基线单元目录，本轮故障实例
+    // 正在写的这个 logs 目录不在其中。于是 `LOG_DIR` 指着一个沙箱看不见的
+    // 目录，日志通道**死了**——Agent 只能如实写「读不到」，而台账照样出数字。
+    //
+    // 放行范围跟着**通道**走，不跟着答案走：只放行这一个 logs 目录，
+    // 目录里只允许有 .log 文件，轮次结束逐字撤销（不是写进常驻策略）。
+    const evidenceDir = PROFILE.measuredLogsDir;
+    // 归属核对：证据面必须落在**本轮部署单元目录**下。
+    //
+    // 三个来源，互相独立地对一遍：
+    //   · 证据面  = 从故障进程持有的日志文件量出来的（实测）；
+    //   · 部署单元 = 这一轮启动脚本实际用的运行目录（规格里的 fault 相）；
+    //   · 制品单元 = 这一轮新打出来的制品目录（规格里的 fault 相）。
+    // 对不上就说明接错了目录（很可能是上一轮的），不放行——不放行总比
+    // 放行了上一轮的日志强：后者会让样本悄悄串轮。
+    const runUnit = LAUNCH_SPEC.runDir;
+    const artifactUnit = LAUNCH_SPEC.artifactDir;
+    const expectedParent = runUnit ? basename(runUnit) : null;
+    // 轮次标识取目录名末尾的时间戳：`run-rel-<stamp>` 与 `rel-<stamp>` 是
+    // 同一个 stamp 的两种写法（部署单元 / 制品单元），别拿前缀去比。
+    const stampOf = (p) => {
+      if (!p) return null;
+      const m = basename(p).match(/(\d{4}-\d{2}-\d{2}T\d{4}Z)$/);
+      return m ? m[1] : null;
+    };
+    // 只有**发布类**故障才有「本轮专属」的制品目录（rel-<stamp>）；运行期
+    // 旋钮类（R1）跑的还是基线制品，拿两边的 stamp 对比没有意义。
+    const releaseClass = artifactUnit
+      ? basename(artifactUnit).startsWith('rel-')
+      : false;
+    if (releaseClass) {
+      const runStamp = stampOf(runUnit);
+      const artifactStamp = stampOf(artifactUnit);
+      if (runStamp && artifactStamp && runStamp !== artifactStamp) {
+        // 两边都带 stamp 且不一致 = 跑着的实例和这一轮打的制品不是一回事，
+        // 它的日志说明不了这一轮的事。这种情况不许开跑。
+        fail(
+          `部署单元和制品单元不是同一轮：${runUnit} vs ${artifactUnit}\n` +
+            '  这一轮的日志通道没有可靠的落点，这一轮不开跑。',
+        );
+      }
+      if (!runStamp || !artifactStamp) {
+        // 比不了不等于没问题：说清楚是哪一边没有 stamp。
+        log(
+          `  ⚠ 没法核对部署单元与制品单元的轮次标识` +
+            `（run=${runStamp ?? '无'} artifact=${artifactStamp ?? '无'}）：` +
+            '归属核对仍然按部署单元目录名做',
+        );
+      }
+    }
+    const grant = grantLogDir({
+      jid: WS_JID,
+      logDir: evidenceDir,
+      expectedParent,
+    });
+    if (!grant.ok) {
+      fail(
+        `日志目录放行失败：${grant.why}\n` +
+          '  通道指着的地方沙箱读不到，这一轮不开跑（跑出来的报告没有日志证据）。',
+      );
+    }
+    sandboxGrant = grant;
+    manifest.sandbox_grant = {
+      at: new Date().toISOString(),
+      path: grant.path,
+      added: grant.added ?? false,
+      covered_by: grant.covered_by ?? null,
+      expected_parent: expectedParent,
+      run_unit: runUnit ?? null,
+      artifact_unit: artifactUnit ?? null,
+    };
+    log(
+      grant.added
+        ? `  日志目录已临时放行给沙箱：${grant.path}`
+        : `  日志目录本来就可见（${grant.covered_by ?? '已在放行名单里'}），不重复放行`,
+    );
+    // 放行写进了 DB，但运行中的服务手里还有一份进程内缓存（旧白名单）。
+    // 不逼它重读，这一轮的日志通道仍然是死的——2026-12-01 那轮就是这么白跑的。
+    try {
+      await refreshWorkspaceConfigCache('放行后同步缓存');
+      manifest.sandbox_grant.cache_refreshed = true;
+    } catch (err) {
+      manifest.sandbox_grant.cache_refreshed = false;
+      fail(
+        `放行之后没能让运行中的服务读到新的沙箱白名单：${err.message}\n` +
+          '  沙箱计划是从进程内缓存生成的，这一轮的日志通道仍然是死的，这一轮不开跑。',
+      );
+    }
   }
   // 注入这一步对 F2 是「改代码 + 重建」（一次发布），对 F4 是「改旋钮 + 重建」
   // （容器重启但镜像没变）。两种都写：台账记的是**观测**，不是「发布了几次」，
@@ -2693,6 +2872,14 @@ async function main() {
     stderr_tail: (ws.stderr || '').split('\n').slice(-8).join('\n'),
   };
   log(`  报告已存：${REPORT_PATH}（${ws.stdout.length} 字）`);
+
+  // Agent 跑完了，日志目录就可以收回去了。
+  //
+  // 收回是**逐字还原**（不是「从列表里删掉这一条」）：轮次期间别的改动不会被
+  // 一起抹掉；发现配置被别人改过就**不覆盖**，如实报冲突。收不回就如实说，
+  // 不能当成没事——沙箱配置里留着一条轮次级路径，下一轮的 Agent 就能读到
+  // 上一轮的日志，样本就不独立了。
+  await revokeSandboxGrant('agent 跑完');
 
   // 收会话 transcript，供逐条审
   const sessionDir = join(ROOT, 'data/sessions');
@@ -2935,6 +3122,17 @@ main().catch(async (err) => {
 
   // 探针先停：它是我们自己起的流量，中止之后不该继续打靶子。
   stopHealthProbe();
+
+  // 中止路径也要收回放行的日志目录。
+  //
+  // 崩在中途时，Agent 可能已经读到过这一轮的日志——那没问题，那是本轮的。
+  // 但**沙箱配置里那条路径必须收回去**：下一轮的 Agent 要是还能读到上一轮
+  // 的日志，样本就不独立了，而指标表不会告诉你这件事。
+  try {
+    await revokeSandboxGrant('本轮中止');
+  } catch (revokeErr) {
+    console.error(`  ⚠ 中止路径收回日志目录失败：${revokeErr.message}`);
+  }
 
   // 中止也要恢复实验台。否则故障留在台子上：下一轮的前置闸门会拦下来，
   // 但如果没人看 manifest，服务会一直 500、告警一直 firing。

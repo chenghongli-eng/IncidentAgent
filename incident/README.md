@@ -249,6 +249,12 @@ Miniclaw 服务在线。一轮的完整流程由 `runs/run-round.mjs` 编排，
   **事前阻断**：bubblewrap 白名单沙箱（工作区 `container_config.hostSandbox` 开启）
   - 沙箱里只放行两个 inspect 格式的 docker shim。控制与边界见
     [sandbox/README.md](sandbox/README.md)。
+  - **轮次级放行**：发布类轮次里，Agent 读不到「当前故障实例」的日志
+    （通道指对了地方，沙箱看不见那个目录）。修法是轮次内临时放行**那一个**
+    日志目录、轮次末逐字撤销，见
+    [sandbox/grant-log-dir.mjs](sandbox/grant-log-dir.mjs) 及其负对照。
+    注意放行改的是库，而产品起 runner 时用的是**进程内缓存**里那份配置——
+    所以放行后必须再逼产品重读一次（`refreshWorkspaceCache()`），否则通道仍然是死的。
 - **沙箱只管文件系统，不管网络**。沙箱里的 Agent 仍能访问宿主机网络（公司内网
   也在内），`/proc` 也仍然可见（只读通道要用 `lsof` 推进程锚点）。
 - **靶子是合成的**。故障形态只有三种，且是我想象的分布。
