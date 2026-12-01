@@ -204,6 +204,7 @@ commit / 时间戳）。
 | `runs/score-report.mjs`、`runs/calibrate-scorer.mjs`、`runs/rescore-all.mjs`                    | 校准 + 负对照 + 全量重打分                                       |
 | `runs/*-control.mjs`（负对照）                                                                  | 负对照自身要被别的负对照覆盖                                     |
 | `runs/control-arms.mjs`、`runs/round-table.mjs`                                                 | 对应的负对照必须仍全绿                                           |
+| `runs/build-report-site.mjs`、`runs/build-report-site-control.mjs`                              | 负对照必须仍全绿；页面不许静默少轮次、少证据                     |
 | 已产出的轮次产物（`runs/score-*.json`、`runs/agent-report-*.md`、`runs/round-manifest-*.json`） | **只追加，不改写**。产物是证据                                   |
 | `runs/run-round.mjs`、`runs/gate-w-*.mjs`、`runs/channel-audit.mjs`、`runs/leak-scan.mjs`       | 改动需附证据：该闸门自身的负对照仍全绿                           |
 | `faults/faults.mjs`、`target-service/`                                                          | 夹具，可改；改后重跑该故障类的回归                               |
@@ -228,6 +229,36 @@ v8 补了标题别名表，v9 又补了两件事：标题后面的余字不再�
 Miniclaw 服务在线。一轮的完整流程由 `runs/run-round.mjs` 编排，
 单轮墙钟约 30–50 分钟，其中**绝大部分与 Agent 无关**（静默态坐稳 18 分钟、
 等告警 ≤5 分钟、容器重建 2–4 分钟），Agent 本身通常 3–5 分钟。
+
+## 怎么看结果（报告页）
+
+轮次产物落在仓库外的归档目录里，总表只有结论、报告正文要人去翻文件——
+**「结果能看不见」本身就是缺的**。`runs/build-report-site.mjs` 把这些产物
+渲染成一组静态 HTML：一张总览（每轮一行：有效性、根因、发布归因、通道审计、
+证据链），每轮一页（报告正文 + 评分卡 + 证据链逐条展开）。
+
+```bash
+node incident/runs/build-report-site.mjs \
+  --rounds ~/incident-lab-archive/lab-data/rounds \
+  --out   ~/incident-lab-archive/report-site \
+  --exclude '^replay'
+```
+
+输出是纯静态文件，`file://` 直接打开。整个目录打包就能发给别人看。
+
+几条硬规矩（都有负对照盯着，见 `runs/build-report-site-control.mjs`）：
+
+- **输出目录必须在仓库外**：报告里有服务名、内网地址和答案（阈值本身），
+  进仓库就是往公开仓库倒内部信息，脚本直接拒绝。
+- **缺产物不许静默跳过**：某一轮缺评分卡或 manifest，默认**整轮失败**；
+  显式 `--allow-missing` 才继续，但那些轮次会在页面上标成「产物缺失」。
+- **被排除的轮次要留名字**：`--exclude` 排掉的轮次，名字写在总览页上，
+  免得它们凭空消失。
+- **不替产物说话**：页面上的每个数字都来自产物本身，脚本不做二次判断。
+- **同样的输入给出同样的输出**：页面里不写生成时刻，只写输入指纹（sha256），
+  重新生成能 diff 出「产物变了」而不是「时间变了」。
+- **不乱删东西**：重建只覆盖本脚本自己生成过的文件（凭上一轮的清单），
+  输出目录里的其他文件一律不动。
 
 ## 怎么写一条判据
 

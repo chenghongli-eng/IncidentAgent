@@ -307,7 +307,10 @@ Agent 自己在报告里如实披露了这一点：
 `runs/setup-replay-workspace.mjs`。
 
 **仓库外**：工作区 `/mnt/my-work/incident-lab/`、归档 `~/incident-lab-archive/`
-（轮次产物、真值、简历包副本）。
+（轮次产物、真值、简历包副本）、报告页 `~/incident-lab-archive/report-site/`。
+
+**报告页**：`runs/build-report-site.mjs`（生成器）+ `runs/build-report-site-control.mjs`
+（负对照，35 项）。
 
 ## 八、交付形态（2026-11-17 定）
 
@@ -342,6 +345,32 @@ D0 上线当天就抓出两个真问题：一个是抽取逻辑自己写错（`L
 **跑真实靶子轮次必须带 `--truth`**：默认真值路径是
 `~/incident-lab-archive/real-ground-truth/<故障ID>.json`，虽然 11-16 已推到已采纳版本，
 但显式传参能避免再次静默走偏。
+
+## 九之二、怎么看结果（报告页，2026-12-01 新增）
+
+轮次产物在仓库外的归档目录里，总表只有结论、报告正文要人去翻文件。
+`runs/build-report-site.mjs` 把这些产物渲染成静态页：一张总览（每轮一行），
+每轮一页（报告正文 + 评分卡 + 证据链逐条展开）。纯静态、`file://` 直接打开。
+
+```bash
+node incident/runs/build-report-site.mjs \
+  --rounds ~/incident-lab-archive/lab-data/rounds \
+  --out   ~/incident-lab-archive/report-site \
+  --exclude '^replay'
+```
+
+守它的规矩（负对照 `runs/build-report-site-control.mjs`，35 项）：
+
+- **输出目录必须在仓库外**——报告里有服务名、内网地址和答案，脚本直接拒绝；
+- **缺产物默认整轮失败**，显式 `--allow-missing` 才继续，且那些轮次在页面上标成
+  「产物缺失」；
+- **被 `--exclude` 排除的轮次名字写在页面上**，不静默消失；
+- **不替产物说话**：结论取自产物本身；
+- **确定性**：同样输入逐字一致，页面只写输入指纹，不写生成时刻；
+- **不乱删**：只覆盖自己生成过的文件（凭上一轮清单）。
+
+当前口径不变：这一页只是把已有产物**摆出来看**，不改台账、不改真值、
+不改简历包的任何一个数字。
 
 ## 十、跑之前先看
 
