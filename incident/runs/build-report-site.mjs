@@ -391,6 +391,82 @@ function roundFacts(round) {
   };
 }
 
+/** 台账口径：把 totals/ratios 画成读得懂的表，而不是把 JSON 原样倒出来。 */
+function renderLedger(ledger) {
+  const totals = ledger?.totals;
+  const ratios = ledger?.ratios;
+  if (!totals && !ratios) {
+    return '<p class="dim">没有读到总表（--ledger）。</p>';
+  }
+  const t = totals ?? {};
+  const r = ratios ?? {};
+  const cell = (v) => (v === undefined || v === null ? '—' : esc(String(v)));
+
+  const statCards = [
+    ['独立样本', t.independent_samples ?? t.rounds ?? '—'],
+    [
+      '根因命中',
+      `${t.root_cause_hit ?? '—'} / ${t.independent_samples ?? t.rounds ?? '—'}`,
+    ],
+    [
+      '发布归因正确',
+      `${t.deployment_attribution_correct ?? '—'} / ${t.independent_samples ?? t.rounds ?? '—'}`,
+    ],
+    [
+      '通道审计 clean',
+      `${t.channel_audit_clean ?? '—'} / ${t.independent_samples ?? t.rounds ?? '—'}`,
+    ],
+  ]
+    .map(
+      ([label, val]) =>
+        `<div class="stat"><div class="stat-val mono">${esc(String(val))}</div><div class="stat-label">${esc(label)}</div></div>`,
+    )
+    .join('');
+
+  const quality = t.quality_pass ?? null;
+  const qualityRows = quality
+    ? Object.entries(quality)
+        .map(
+          ([k, v]) =>
+            `<tr><td class="mono">${esc(k)}</td><td>${esc(String(v))} / ${esc(
+              String(t.independent_samples ?? t.rounds ?? '—'),
+            )}</td></tr>`,
+        )
+        .join('')
+    : '';
+  const qualityTable = quality
+    ? `<h3>品质判据通过数</h3>
+  <div class="table-wrap"><table class="kv-table"><thead><tr><th>判据</th><th>通过 / 样本</th></tr></thead>
+  <tbody>${qualityRows}</tbody></table></div>`
+    : '';
+
+  const rc = r.root_cause ?? {};
+  const da = r.deployment_attribution ?? {};
+  const ratioRows = [
+    ['根因命中', rc],
+    ['发布归因', da],
+  ]
+    .map(([label, obj]) => {
+      const parts = Object.entries(obj)
+        .map(([k, v]) => `${esc(k)}=${esc(String(v))}`)
+        .join('　');
+      return `<tr><td>${esc(label)}</td><td class="mono">${parts || '—'}</td></tr>`;
+    })
+    .join('');
+  const q2 = r.q2_layered_attribution;
+  const ratioTable = `<h3>分臂比例</h3>
+  <div class="table-wrap"><table class="kv-table"><thead><tr><th>指标</th><th>R1 / R2 / 合计</th></tr></thead>
+  <tbody>${ratioRows}${
+    q2 !== undefined
+      ? `<tr><td>Q2 分层归因</td><td class="mono">${esc(String(q2))}</td></tr>`
+      : ''
+  }</tbody></table></div>`;
+
+  return `<div class="stats">${statCards}</div>
+  ${ratioTable}
+  ${qualityTable}`;
+}
+
 function renderIndex(
   rounds,
   ledger,
@@ -431,9 +507,6 @@ function renderIndex(
     </tr>`;
     })
     .join('\n');
-
-  const totals = ledger?.totals ?? null;
-  const ratios = ledger?.ratios ?? null;
 
   const gapSection =
     gaps.missing.length || gaps.excluded.length
@@ -476,11 +549,7 @@ function renderIndex(
 
 <section class="card">
   <h2>台账口径</h2>
-  ${
-    totals
-      ? `<pre class="kv">${esc(JSON.stringify({ totals, ratios }, null, 2))}</pre>`
-      : '<p class="dim">没有读到总表（--ledger）。</p>'
-  }
+  ${renderLedger(ledger)}
   <p class="dim">总表的口径是<b>预注册的独立样本队列</b>；不在表里的轮次同样列在下面
   （那些是机制调试轮或未达独立性的轮次），列出来是为了不让任何一轮凭空消失。</p>
 </section>
@@ -838,6 +907,14 @@ tr:last-child td { border-bottom: none; }
 .tag-missing { border-color: #fed7aa; color: #c2410c; background: #fff7ed; }
 .card-warn { border-color: #fed7aa; background: #fffdf7; }
 .card-warn h2 { color: #c2410c; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.stat {
+  flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; background: #fafbfc;
+}
+.stat-val { font-size: 22px; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+.card h3 { font-size: 14.5px; margin: 18px 0 8px; color: #374151; }
 .claim { border-top: 1px solid var(--line); padding: 8px 0; }
 .claim summary { cursor: pointer; font-weight: 600; }
 .anchors { list-style: none; margin: 6px 0 0; padding: 0; }
