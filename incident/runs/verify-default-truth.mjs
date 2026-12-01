@@ -27,8 +27,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const LAB_PATHS = JSON.parse(
   readFileSync(new URL('../lab-paths.json', import.meta.url), 'utf8'),
 );
-const TRUTH_DIR = LAB_PATHS.realTruthDir;
-const ROUNDS_DIR = LAB_PATHS.realRoundsDir;
+const TRUTH_DIR = process.env.MINICLAW_TRUTH_DIR ?? LAB_PATHS.realTruthDir;
+const ROUNDS_DIR = process.env.MINICLAW_ROUNDS_DIR ?? LAB_PATHS.realRoundsDir;
 
 const { scoreReport } = await import(
   new URL('./score-report.mjs', import.meta.url).href
@@ -61,6 +61,12 @@ const report = {
   official_reconciliation: { checked: 0, mismatch: 0 },
   problems: [],
   rounds: [],
+  /**
+   * 另一个分母的轮次（例如回放族 P1-20260810）不在这道闸门的口径里，
+   * 但它们与 R1/R2 的分数文件**落在同一个轮次目录**。这里显式计数并跳过，
+   * 不能让它们把闸门带崩——崩了等于这道闸门从那天起就是坏的，只是没人重跑。
+   */
+  skipped_other_family: [],
 };
 
 for (const f of files) {
@@ -76,6 +82,10 @@ for (const f of files) {
   }
 
   const fault = stored.fault_id;
+  if (!Object.hasOwn(ADOPTED, fault)) {
+    report.skipped_other_family.push({ round: f, fault_id: fault });
+    continue;
+  }
   const defaultPath = join(TRUTH_DIR, `${fault}.json`);
   const adoptedPath = join(TRUTH_DIR, ADOPTED[fault]);
 
@@ -170,6 +180,14 @@ if (asJson) {
   console.log(
     `与官方总表对账：        ${report.official_reconciliation.checked} 轮，不一致 ${report.official_reconciliation.mismatch} 轮`,
   );
+  if (report.skipped_other_family.length) {
+    const fams = [
+      ...new Set(report.skipped_other_family.map((s) => s.fault_id)),
+    ];
+    console.log(
+      `另一个分母（不在本闸门口径内）：${report.skipped_other_family.length} 轮 — ${fams.join(', ')}`,
+    );
+  }
   for (const p of report.problems) console.log('  ✗', JSON.stringify(p));
   console.log(ok ? '\n全部一致。' : '\n有不一致——不要拿这批数字对外。');
 }
