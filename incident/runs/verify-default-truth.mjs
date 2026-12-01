@@ -40,7 +40,7 @@ const official = JSON.parse(
 const asJson = process.argv.includes('--json');
 
 /** 已采纳的真值版本（默认真值应该与它们逐字节相同）。 */
-const ADOPTED = { R1: 'R1.v4.json', R2: 'R2.v7.json' };
+const ADOPTED = { R1: 'R1.v4.json', R2: 'R2.v8.json' };
 
 const qOf = (s) =>
   (s.quality ?? [])

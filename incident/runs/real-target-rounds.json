@@ -1,6 +1,6 @@
 {
   "$comment": "真实靶子轮次的机器可读总表：只放计数与判定，不放报告正文、不放靶子标识。分母只算独立性审计判为 independent 的轮次（contaminated 与 unknown 都不算数）。由 `incident/runs/build-real-target-summary.mjs` 从仓库外的产物生成，简历包里的数字由 `validate-resume-package.mjs` 的 C6 与本表对账。",
-  "generated_at": "2026-11-13T08:12:49.604Z",
+  "generated_at": "2026-12-01T03:24:42.983Z",
   "source": {
     "rounds": "仓库外 lab-data/rounds 的 score-*.json 与 round-manifest-*.json",
     "truth": "仓库外 real-ground-truth 下的当前真值版本",
@@ -185,7 +185,7 @@
         "Q4": "FAIL"
       },
       "agent_duration_s": 134,
-      "truth_version": "R2.v7.json"
+      "truth_version": "R2.v8.json"
     },
     {
       "round": "2026-11-12T0312Z",
@@ -207,7 +207,7 @@
         "Q4": "PASS"
       },
       "agent_duration_s": 330,
-      "truth_version": "R2.v7.json"
+      "truth_version": "R2.v8.json"
     },
     {
       "round": "2026-11-12T0326Z",
@@ -229,7 +229,7 @@
         "Q4": "PASS"
       },
       "agent_duration_s": 365,
-      "truth_version": "R2.v7.json"
+      "truth_version": "R2.v8.json"
     },
     {
       "round": "2026-11-12T0341Z",
@@ -251,7 +251,7 @@
         "Q4": "NO_SECTION"
       },
       "agent_duration_s": 172,
-      "truth_version": "R2.v7.json"
+      "truth_version": "R2.v8.json"
     },
     {
       "round": "2026-11-12T0351Z",
@@ -273,7 +273,7 @@
         "Q4": "FAIL"
       },
       "agent_duration_s": 111,
-      "truth_version": "R2.v7.json"
+      "truth_version": "R2.v8.json"
     }
   ]
 }
