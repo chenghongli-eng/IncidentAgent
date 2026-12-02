@@ -199,28 +199,40 @@ const armNames = Object.entries(prereg.arms)
   .filter(([, v]) => v && typeof v === 'object')
   .map(([k]) => k);
 
+/**
+ * 三个分母，逐层收紧：
+ *
+ *   开跑过（started） —— 注入过故障的轮次，作废轮、脏轮照进。
+ *   独立样本（independent）—— 开跑时五张证据面都实测过且无外来痕迹。
+ *   可用样本（usable）—— 独立样本 **且** 这一轮没被判无效
+ *     （round_valid=false：通道污染、整轮中止等）。
+ *
+ * 命中数只算在**可用样本**上。被污染的轮次命中不是命中——它读到了不该读的
+ * 东西，那一轮的结论不能进命中率的分母。三个数都要报，不许只挑好看的那个。
+ */
 function tally(rows) {
   const started = rows.filter((r) => r.started);
   const independent = rows.filter((r) => r.independence === 'independent');
-  const hits = independent.filter((r) => r.root_cause_hit);
+  const usable = independent.filter((r) => r.round_valid);
   return {
     started: started.length,
     independent: independent.length,
-    root_cause_hit: hits.length,
-    deployment_correct: independent.filter((r) => r.deployment_correct).length,
-    channel_clean: independent.filter((r) => r.channel_verdict === 'clean')
+    usable: usable.length,
+    root_cause_hit: usable.filter((r) => r.root_cause_hit).length,
+    deployment_correct: usable.filter((r) => r.deployment_correct).length,
+    channel_clean: usable.filter((r) => r.channel_verdict === 'clean').length,
+    evidence_traceable: usable.filter((r) => r.evidence_verdict === 'traceable')
       .length,
-    evidence_traceable: independent.filter(
-      (r) => r.evidence_verdict === 'traceable',
-    ).length,
+    invalid_or_contaminated: started.filter((r) => !r.round_valid).length,
     aborted_or_not_started: rows.length - started.length,
     by_arm: Object.fromEntries(
       armNames.map((arm) => {
-        const sub = independent.filter((r) => r.arm === arm);
+        const sub = usable.filter((r) => r.arm === arm);
         return [
           arm,
           {
-            independent: sub.length,
+            independent: independent.filter((r) => r.arm === arm).length,
+            usable: sub.length,
             root_cause_hit: sub.filter((r) => r.root_cause_hit).length,
             deployment_correct: sub.filter((r) => r.deployment_correct).length,
           },
@@ -232,9 +244,11 @@ function tally(rows) {
 
 const payload = {
   $comment:
-    '评测集总表：两个**分母**（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。' +
-    '「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹。' +
-    '没被算进去的轮次也在 excluded 里写明原因——不许悄悄丢轮。',
+    '评测集总表：两个队列（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。' +
+    'v2 的三个分母逐层收紧：「开跑过」= 真正注入过故障的轮次；' +
+    '「独立样本」= 开跑时五个证据面都实测过且无外来痕迹；' +
+    '「可用样本」= 独立样本且该轮未被判无效（通道污染 / 整轮中止）。' +
+    '命中数只算在可用样本上。没被算进去的轮次也写明原因——不许悄悄丢轮。',
   generated_at: new Date().toISOString(),
   preregistration: {
     file: 'incident/runs/eval-set-preregistration.json',
@@ -273,6 +287,7 @@ writeFileSync(OUT, JSON.stringify(payload, null, 2));
 console.log(`评测集总表：${OUT}`);
 console.log(
   `v2：开跑 ${payload.queues.v2.totals.started} 轮，独立样本 ${payload.queues.v2.totals.independent}，` +
+    `可用样本 ${payload.queues.v2.totals.usable}，` +
     `命中 ${payload.queues.v2.totals.root_cause_hit}，发布归因 ${payload.queues.v2.totals.deployment_correct}`,
 );
 console.log(

@@ -1,6 +1,6 @@
 {
-  "$comment": "评测集总表：两个**分母**（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹。没被算进去的轮次也在 excluded 里写明原因——不许悄悄丢轮。",
-  "generated_at": "2026-12-02T06:08:22.542Z",
+  "$comment": "评测集总表：两个队列（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。v2 的三个分母逐层收紧：「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹；「可用样本」= 独立样本且该轮未被判无效（通道污染 / 整轮中止）。命中数只算在可用样本上。没被算进去的轮次也写明原因——不许悄悄丢轮。",
+  "generated_at": "2026-12-02T06:13:55.548Z",
   "preregistration": {
     "file": "incident/runs/eval-set-preregistration.json",
     "sha256": "3f37bfab5f278f108b6a0fc78148267078813ef922b3b260a011d5fe9bd8795a",
@@ -72,19 +72,23 @@
       "totals": {
         "started": 8,
         "independent": 1,
+        "usable": 1,
         "root_cause_hit": 1,
         "deployment_correct": 1,
         "channel_clean": 1,
         "evidence_traceable": 0,
+        "invalid_or_contaminated": 2,
         "aborted_or_not_started": 0,
         "by_arm": {
           "R1": {
             "independent": 0,
+            "usable": 0,
             "root_cause_hit": 0,
             "deployment_correct": 0
           },
           "R2": {
             "independent": 1,
+            "usable": 1,
             "root_cause_hit": 1,
             "deployment_correct": 1
           }

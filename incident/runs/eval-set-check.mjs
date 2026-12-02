@@ -158,19 +158,25 @@ check(
 );
 
 // ── G5 汇总必须由逐轮记录算出来 ──────────────────────────────────────────
+/**
+ * 与 `eval-set.mjs` 同一套口径，三个分母逐层收紧：
+ * 开跑过 → 独立样本 → 可用样本（独立且该轮未被判无效）。
+ * 命中数只算在可用样本上：被污染的轮次命中不是命中。
+ */
 function tally(rows) {
   const started = rows.filter((r) => r.started);
   const independent = rows.filter((r) => r.independence === 'independent');
+  const usable = independent.filter((r) => r.round_valid);
   return {
     started: started.length,
     independent: independent.length,
-    root_cause_hit: independent.filter((r) => r.root_cause_hit).length,
-    deployment_correct: independent.filter((r) => r.deployment_correct).length,
-    channel_clean: independent.filter((r) => r.channel_verdict === 'clean')
+    usable: usable.length,
+    root_cause_hit: usable.filter((r) => r.root_cause_hit).length,
+    deployment_correct: usable.filter((r) => r.deployment_correct).length,
+    channel_clean: usable.filter((r) => r.channel_verdict === 'clean').length,
+    evidence_traceable: usable.filter((r) => r.evidence_verdict === 'traceable')
       .length,
-    evidence_traceable: independent.filter(
-      (r) => r.evidence_verdict === 'traceable',
-    ).length,
+    invalid_or_contaminated: started.filter((r) => !r.round_valid).length,
   };
 }
 const recomputed = tally(evalSet.queues?.v2?.rounds ?? []);
@@ -185,7 +191,7 @@ check(
     ? totalMismatch
         .map(([k, v]) => `${k}: 总表 ${declared[k]} / 重算 ${v}`)
         .join('；')
-    : `开跑 ${recomputed.started}，独立样本 ${recomputed.independent}，命中 ${recomputed.root_cause_hit}`,
+    : `开跑 ${recomputed.started}，独立样本 ${recomputed.independent}，可用 ${recomputed.usable}，命中 ${recomputed.root_cause_hit}`,
 );
 
 // ── G6 冻结的 v1 队列不许被顺手改掉 ──────────────────────────────────────
@@ -248,6 +254,37 @@ check(
   'G10 量不到证据面的轮次（unknown）没被算成独立样本',
   unknownInDenominator.length === 0,
   `unknown ${unknowns.length} 轮，其中被算进独立样本的 ${unknownInDenominator.length} 轮`,
+);
+
+// ── G11 无效轮次：必须写明原因，且不许贡献命中 ───────────────────────────
+/**
+ * 这条是**独立于 G4/G5 的另一种说法**：G4/G5 用的是与生成器同一套口径重算，
+ * 口径本身写错了它俩也会一起绿。这条从另一个角度问同一件事：
+ *
+ *   ① 每个被判无效的轮次都必须写明原因（不许无声作废）；
+ *   ② 命中数只算「独立且有效」的轮次——被污染的轮次命中不是命中。
+ */
+const invalidRows = (evalSet.queues?.v2?.rounds ?? []).filter(
+  (r) => r.started && r.round_valid === false,
+);
+const invalidWithoutReason = invalidRows.filter(
+  (r) => !String(r.invalid_reason ?? '').trim(),
+);
+const hitsUsable = (evalSet.queues?.v2?.rounds ?? []).filter(
+  (r) => r.independence === 'independent' && r.round_valid && r.root_cause_hit,
+).length;
+const declaredHits = evalSet.queues?.v2?.totals?.root_cause_hit;
+const looseHits = (evalSet.queues?.v2?.rounds ?? []).filter(
+  (r) => r.independence === 'independent' && r.root_cause_hit,
+).length;
+check(
+  'G11 无效轮次写明了原因，且命中只算在有效轮次上',
+  invalidWithoutReason.length === 0 && declaredHits === hitsUsable,
+  invalidWithoutReason.length
+    ? `无效轮次没写原因：${invalidWithoutReason.map((r) => r.stamp).join('、')}`
+    : declaredHits !== hitsUsable
+      ? `总表命中 ${declaredHits} / 有效轮次命中 ${hitsUsable}（宽松口径是 ${looseHits}）`
+      : `无效 ${invalidRows.length} 轮各有原因，命中 ${hitsUsable} 只算在有效轮次上`,
 );
 
 const failed = results.filter((r) => !r.ok);

@@ -250,6 +250,23 @@ console.log('② 负对照');
   );
 }
 
+{
+  // ②-j 无效轮次被无声作废（抹掉它的原因）
+  // 这条只有 G11 会拦：G4/G5 重算的是身份与汇总，都不看 invalid_reason。
+  const p = variant('silent-invalid', (c) => {
+    const row = c.queues.v2.rounds.find(
+      (x) => x.started && x.round_valid === false,
+    );
+    if (row) row.invalid_reason = '';
+  });
+  const r = runGate(p);
+  check(
+    '无效轮次被抹掉原因 → 判红且报 G11',
+    r.code !== 0 && r.out.includes('G11'),
+    r.out.includes('G11') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
 // ── ③ 近似正对照：只改表述，不改事实 ─────────────────────────────────────
 console.log('③ 近似正对照（只改表述 → 仍判绿）');
 {
