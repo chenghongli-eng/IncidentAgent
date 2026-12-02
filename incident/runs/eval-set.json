@@ -1,6 +1,6 @@
 {
   "$comment": "评测集总表：两个队列（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。v2 的三个分母逐层收紧：「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹；「可用样本」= 独立样本且该轮未被判无效（通道污染 / 整轮中止）。命中数只算在可用样本上。没被算进去的轮次也写明原因——不许悄悄丢轮。",
-  "generated_at": "2026-12-02T07:08:35.436Z",
+  "generated_at": "2026-12-02T08:31:27.259Z",
   "preregistration": {
     "file": "incident/runs/eval-set-preregistration.json",
     "sha256": "a313c16589653e8164a20f12099b92b8fce80c850f1b94200a3286d448070b55",
@@ -70,31 +70,31 @@
       "preregistered_at": "2026-12-02T03:16:23Z",
       "planned_rounds": 16,
       "totals": {
-        "started": 10,
-        "independent": 10,
-        "usable": 7,
-        "root_cause_hit": 6,
-        "deployment_correct": 7,
-        "channel_clean": 1,
-        "evidence_traceable": 5,
-        "invalid_or_contaminated": 3,
+        "started": 16,
+        "independent": 16,
+        "usable": 12,
+        "root_cause_hit": 10,
+        "deployment_correct": 12,
+        "channel_clean": 3,
+        "evidence_traceable": 10,
+        "invalid_or_contaminated": 4,
         "aborted_or_not_started": 1,
         "by_arm": {
           "R1": {
-            "independent": 5,
-            "usable": 3,
-            "root_cause_hit": 2,
-            "deployment_correct": 3
+            "independent": 8,
+            "usable": 6,
+            "root_cause_hit": 4,
+            "deployment_correct": 6
           },
           "R2": {
-            "independent": 5,
-            "usable": 4,
-            "root_cause_hit": 4,
-            "deployment_correct": 4
+            "independent": 8,
+            "usable": 6,
+            "root_cause_hit": 6,
+            "deployment_correct": 6
           }
         }
       },
-      "arm_imbalance_disclosure": "预注册计划 16 轮，实际只开跑 10 轮（R1=5、R2=5，两臂齐平）。第 11 轮（2026-12-02T0640Z）在前置闸门 P12 上因 provider 额度用尽中止（MiniMax Token Plan 上限 / 429），第 10 轮（0622Z）同样因额度问题拿不到 Agent 输出；队列按「连续两轮中止即停」停下，第 12–16 轮未跑。额度恢复后按预注册顺序补跑，不因中途命中与否增减轮次。",
+      "arm_imbalance_disclosure": "预注册的 16 轮全部开跑（两臂各 8 轮，开跑轮数齐平）。两处需要说明：① 队列中途因 provider 额度用尽停过一次（2026-12-02T06:22Z/06:40Z），预注册第 11 轮重跑了一次，因此逐轮清单有 17 行、其中 0640Z 一行 started=false（注入前中止，不进任何分母）；② 4 轮无效——1 轮通道污染（读了旋钮文件）、3 轮中止（2 轮额度、1 轮 provider 侧超时），命中数只算在 12 个可用样本上；两个真漏（0426Z、0749Z）都落在 R1 臂（R1 4/6、R2 6/6），不做任何事后调整。",
       "rounds": [
         {
           "stamp": "2026-12-02T0318Z",
@@ -420,6 +420,187 @@
           },
           "release_digest": null,
           "agent_chars": null
+        },
+        {
+          "stamp": "2026-12-02T0712Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T07:12:31.090Z",
+          "injected_at": "2026-12-02T07:18:42.206Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 1,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": "sha256:e5771d26da799eed3d1d394c800f7705d8423b65bd05cee9c2f040bcea3fa715",
+          "agent_chars": 9637
+        },
+        {
+          "stamp": "2026-12-02T0724Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T07:24:03.792Z",
+          "injected_at": "2026-12-02T07:30:07.168Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "clean",
+          "contaminating": 0,
+          "out_of_surface": 0,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": null,
+          "agent_chars": 6002
+        },
+        {
+          "stamp": "2026-12-02T0737Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T07:37:26.233Z",
+          "injected_at": "2026-12-02T07:43:26.274Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "clean",
+          "contaminating": 0,
+          "out_of_surface": 0,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": "sha256:d8ff7cfc620ff2ea23f24629ca964f0cf402efafc9a731d7c46b10f7ba15ff01",
+          "agent_chars": 10012
+        },
+        {
+          "stamp": "2026-12-02T0749Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T07:49:38.314Z",
+          "injected_at": "2026-12-02T07:55:41.885Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 1,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": false,
+          "accuracy_tier": "miss",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "NO_SECTION"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": null,
+          "agent_chars": 6924
+        },
+        {
+          "stamp": "2026-12-02T0802Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T08:02:17.424Z",
+          "injected_at": "2026-12-02T08:08:16.290Z",
+          "round_valid": false,
+          "invalid_reason": "本轮中止：Agent 没有产出任何文本（exit 0）。\nws-run stderr：\nrun_finished reason=completed\nrun_finished reason=released\nno agent_reply (run_finished)\n\ntranscript（/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/data/sessions/flow-mwadjsxv-94da/.claude/sessions/2026-12-02T08-10-04-003Z_01a235cd-b763-7265-b941-20e684eed21c.jsonl）里有 1 条 API 错误，最后一条：\n  Request timed out.\ntranscript 里的错误不是额度类，逐条看过再决定这一轮算谁的。",
+          "channel_verdict": null,
+          "contaminating": null,
+          "out_of_surface": null,
+          "evidence_verdict": null,
+          "root_cause_hit": false,
+          "accuracy_tier": null,
+          "deployment_correct": false,
+          "deployment_attribution": null,
+          "quality": {},
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": "sha256:ff667572e1113edee52229d7cab4fb8829a02b513052f37cb8b1af063823ec08",
+          "agent_chars": null
+        },
+        {
+          "stamp": "2026-12-02T0815Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T08:15:56.824Z",
+          "injected_at": "2026-12-02T08:21:56.369Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 2,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": null,
+          "agent_chars": 7529
         }
       ]
     }
