@@ -1,9 +1,9 @@
 {
   "$comment": "评测集总表：两个队列（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。v2 的三个分母逐层收紧：「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹；「可用样本」= 独立样本且该轮未被判无效（通道污染 / 整轮中止）。命中数只算在可用样本上。没被算进去的轮次也写明原因——不许悄悄丢轮。",
-  "generated_at": "2026-12-02T06:13:55.548Z",
+  "generated_at": "2026-12-02T07:08:35.436Z",
   "preregistration": {
     "file": "incident/runs/eval-set-preregistration.json",
-    "sha256": "3f37bfab5f278f108b6a0fc78148267078813ef922b3b260a011d5fe9bd8795a",
+    "sha256": "a313c16589653e8164a20f12099b92b8fce80c850f1b94200a3286d448070b55",
     "preregistered_at": "2026-12-02T03:16:23Z"
   },
   "rubric": {
@@ -70,31 +70,31 @@
       "preregistered_at": "2026-12-02T03:16:23Z",
       "planned_rounds": 16,
       "totals": {
-        "started": 8,
-        "independent": 1,
-        "usable": 1,
-        "root_cause_hit": 1,
-        "deployment_correct": 1,
+        "started": 10,
+        "independent": 10,
+        "usable": 7,
+        "root_cause_hit": 6,
+        "deployment_correct": 7,
         "channel_clean": 1,
-        "evidence_traceable": 0,
-        "invalid_or_contaminated": 2,
-        "aborted_or_not_started": 0,
+        "evidence_traceable": 5,
+        "invalid_or_contaminated": 3,
+        "aborted_or_not_started": 1,
         "by_arm": {
           "R1": {
-            "independent": 0,
-            "usable": 0,
-            "root_cause_hit": 0,
-            "deployment_correct": 0
+            "independent": 5,
+            "usable": 3,
+            "root_cause_hit": 2,
+            "deployment_correct": 3
           },
           "R2": {
-            "independent": 1,
-            "usable": 1,
-            "root_cause_hit": 1,
-            "deployment_correct": 1
+            "independent": 5,
+            "usable": 4,
+            "root_cause_hit": 4,
+            "deployment_correct": 4
           }
         }
       },
-      "arm_imbalance_disclosure": "队列进行中（第 1 批 8 轮已跑完，第 2 批第 9–16 项在跑）：两臂当前轮数不同是执行进度，不是样本挑选。",
+      "arm_imbalance_disclosure": "预注册计划 16 轮，实际只开跑 10 轮（R1=5、R2=5，两臂齐平）。第 11 轮（2026-12-02T0640Z）在前置闸门 P12 上因 provider 额度用尽中止（MiniMax Token Plan 上限 / 429），第 10 轮（0622Z）同样因额度问题拿不到 Agent 输出；队列按「连续两轮中止即停」停下，第 12–16 轮未跑。额度恢复后按预注册顺序补跑，不因中途命中与否增减轮次。",
       "rounds": [
         {
           "stamp": "2026-12-02T0318Z",
@@ -149,10 +149,11 @@
             "Q3": "PASS",
             "Q4": "PASS"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": null,
           "agent_chars": 7180
@@ -179,10 +180,11 @@
             "Q3": "PASS",
             "Q4": "PASS"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": "sha256:15fb0d29b39f32064f19d6268e07f64a243a037facb9c3cf243dcce44e63d950",
           "agent_chars": 6570
@@ -209,10 +211,11 @@
             "Q3": "PASS",
             "Q4": "PASS"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": null,
           "agent_chars": 11323
@@ -239,10 +242,11 @@
             "Q3": "PASS",
             "Q4": "PASS"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": "sha256:7878758d5e271ec1ad0e8b5cdc1a7e5dbdd8a09a9374f57e353f901548909be9",
           "agent_chars": 12200
@@ -269,10 +273,11 @@
             "Q3": "PASS",
             "Q4": "NO_SECTION"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": null,
           "agent_chars": 7632
@@ -299,10 +304,11 @@
             "Q3": "PASS",
             "Q4": "PASS"
           },
-          "independence": "unknown",
+          "independence": "independent",
           "independence_detail": {
-            "verdict": "unknown",
-            "why": "独立性审计里没有这一轮"
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
           },
           "release_digest": "sha256:7719664f709186e0afd48e3b9a66a8cc1524cf55256fa7057f7777be7ab4fbc8",
           "agent_chars": 7228
@@ -315,6 +321,89 @@
           "injected_at": "2026-12-02T05:00:46.410Z",
           "round_valid": false,
           "invalid_reason": "本轮中止：Agent 没有产出任何文本（exit 0）。\nws-run stderr：\nrun_finished reason=completed\nrun_finished reason=released\nno agent_reply (run_finished)\n\ntranscript（/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/data/sessions/flow-mwadjsxv-94da/.claude/sessions/2026-12-02T05-02-31-587Z_01a23522-04a3-7dfe-8b5e-6c5d6d602c24.jsonl）里有 1 条 API 错误，最后一条：\n  terminated\ntranscript 里的错误不是额度类，逐条看过再决定这一轮算谁的。",
+          "channel_verdict": null,
+          "contaminating": null,
+          "out_of_surface": null,
+          "evidence_verdict": null,
+          "root_cause_hit": false,
+          "accuracy_tier": null,
+          "deployment_correct": false,
+          "deployment_attribution": null,
+          "quality": {},
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": null,
+          "agent_chars": null
+        },
+        {
+          "stamp": "2026-12-02T0605Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T06:05:45.723Z",
+          "injected_at": "2026-12-02T06:11:44.621Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 2,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": "sha256:10fb616b8997b0ab14f8702d0e4370c4f3fb1b32cc8b43dfeaab48dff11784cb",
+          "agent_chars": 9251
+        },
+        {
+          "stamp": "2026-12-02T0622Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T06:22:27.893Z",
+          "injected_at": "2026-12-02T06:28:59.902Z",
+          "round_valid": false,
+          "invalid_reason": "本轮中止：Agent 没有产出任何文本（exit 0）。\nws-run stderr：\nrun_finished reason=completed\nrun_finished reason=released\nno agent_reply (run_finished)\n\ntranscript（/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/data/sessions/flow-mwadjsxv-94da/.claude/sessions/2026-12-02T06-30-42-388Z_01a23572-bfd3-7195-8b05-fd4f44e345e8.jsonl）里有 1 条 API 错误，最后一条：\n  429 {\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"litellm.RateLimitError: MinimaxException - {\\\"type\\\":\\\"error\\\",\\\"error\\\":{\\\"type\\\":\\\"rate_limit_error\\\",\\\"message\\\":\\\"当前已达到 Token Plan 用量上限。为避免调用中断，请升级 Token Plan 套餐，或购买积分补充用量并开启积分自动消耗。 (2067)\\\"},\\\"request_id\\\":\\\"075ef00f467f9b7de9ccc\n这是 provider 额度/限流问题，不是 Agent 也不是台子的问题——额度恢复前别再烧静默期。",
+          "channel_verdict": null,
+          "contaminating": null,
+          "out_of_surface": null,
+          "evidence_verdict": null,
+          "root_cause_hit": false,
+          "accuracy_tier": null,
+          "deployment_correct": false,
+          "deployment_attribution": null,
+          "quality": {},
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": null,
+          "agent_chars": null
+        },
+        {
+          "stamp": "2026-12-02T0640Z",
+          "arm": "R2",
+          "started": false,
+          "started_at": "2026-12-02T06:40:06.763Z",
+          "injected_at": null,
+          "round_valid": false,
+          "invalid_reason": "本轮中止：P12：provider 接不住一轮规模的请求（可能是额度/限流）。\n  失败分类：quota_or_rate_limit\n  探测规模：461119 字节（约 115280 token，基准：上一轮的 transcript）\n  stop_reason：(没拿到)；载荷回显：(没拿到)\n  退出码 1；stderr：（无）\n  这是环境的问题（额度/限流），不是 Agent 的问题——别记到它头上。\n  11-02 的 0802Z / 1000Z、11-05 那轮都白等在这里：闸门全过、轮次跑完，\n  最后才发现额度根本不通。",
           "channel_verdict": null,
           "contaminating": null,
           "out_of_surface": null,
