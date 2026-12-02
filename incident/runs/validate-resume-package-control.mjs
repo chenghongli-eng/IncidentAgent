@@ -287,6 +287,11 @@ try {
     readFileSync(join(here, 'real-target-rounds.json'), 'utf8'),
   );
   const Q2_RATIO = TABLE.ratios.q2_layered_attribution;
+  // v2 队列的口径同样**从总表里读**，不写死：写死的数字下一次改判据就会过期，
+  // 而过期的合成基线会让所有负对照变成空转。
+  const V2 = JSON.parse(
+    readFileSync(join(here, 'eval-set.json'), 'utf8'),
+  ).queues.v2.totals;
   const SYN_FULL = `**样本独立性审计（合成对照件）** 用合成靶子跑批：两臂合计 10 个独立样本、根因命中 10/10、发布归因 10/10、分层归因 ${Q2_RATIO}（口径：按不同层级角色计）；另有 10 次越界读取与 5 处数字问题待披露。`;
   const SYN_COMPACT = `**样本独立性（合成对照件）**：两臂合计 10 个独立样本、根因命中 10/10、发布归因 10/10、分层归因 ${Q2_RATIO}，其余问题另计。`;
 
@@ -469,6 +474,106 @@ try {
     check(
       'N15 命中数对、但抹掉了口径变更的披露 → exit 1，且 C8 必须报错',
       r.code === 1 && r.failedNames.some((n) => n.startsWith('C8')),
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
+
+  // ── v2 队列（第二个分母）的正对照与负对照 ────────────────────────────
+  //
+  // v1 与 v2 是两个分母。简历包里一旦出现 v2 的数字，就必须能分清它属于哪一批，
+  // 而且每个数都要与仓库总表对得上。下面这一组专门量这两件事。
+  const V2_LINE = `\n评测集 v2（2026-12-02 预注册）：开跑 ${V2.started} 轮、${V2.independent} 个独立样本、${V2.usable} 个可用样本；根因命中 ${V2.root_cause_hit}/${V2.usable}、发布归因 ${V2.deployment_correct}/${V2.usable}、分层归因 ${V2.quality_pass.Q2}/${V2.usable}（口径：按不同层级角色计）。\n`;
+
+  /** 给合成包加上 v2 那一段（可再按需改坏）。 */
+  function withV2(files) {
+    files['paste-ready-审计区.md'] += V2_LINE;
+  }
+
+  // P2 v2 数字齐全且带标记 → 必须照样放行（近似的正对照）
+  {
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      'P2 v2 数字齐全并带 v2 标记 → exit 0',
+      r.code === 0,
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
+
+  // N16 v2 的可用样本数被改 → C9 必须报错
+  {
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+      files['paste-ready-审计区.md'] = files['paste-ready-审计区.md'].replace(
+        `${V2.usable} 个可用样本`,
+        `${Number(V2.usable) + 1} 个可用样本`,
+      );
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      'N16 v2 可用样本数漂一位 → exit 1，且 C9 必须报错',
+      r.code === 1 && r.failedNames.some((n) => n.startsWith('C9')),
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
+
+  // N17 v2 的根因命中数被改 → C9（和 C6）必须报错
+  {
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+      files['paste-ready-审计区.md'] = files[
+        'paste-ready-审计区.md'
+      ].replace(
+        `根因命中 ${V2.root_cause_hit}/${V2.usable}`,
+        `根因命中 ${Number(V2.root_cause_hit) + 1}/${V2.usable}`,
+      );
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      'N17 v2 根因命中数被改 → exit 1，且 C9 必须报错',
+      r.code === 1 && r.failedNames.some((n) => n.startsWith('C9')),
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
+
+  // N18 写了 v2 数字却抹掉 v2 标记 → C9b 必须报错
+  //
+  // 这条量的是「读者会不会把 v2 的数读成 v1 的数」——两个分母并存时的
+  // 可读性风险。少了标记，10/12 会被当成 v1 那一批的数。
+  {
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+      files['paste-ready-审计区.md'] = files[
+        'paste-ready-审计区.md'
+      ].replace('评测集 v2（', '（');
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      'N18 写了 v2 数字却没写 v2 标记 → exit 1，且 C9b 必须报错',
+      r.code === 1 && r.failedNames.some((n) => n.startsWith('C9b')),
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
+
+  // N19 带 v2 标记却没写全三个分母 → C9c 必须报错
+  {
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+      files['paste-ready-审计区.md'] = files[
+        'paste-ready-审计区.md'
+      ].replace(`${V2.usable} 个可用样本；`, '');
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      'N19 带 v2 标记却少写一个分母 → exit 1，且 C9c 必须报错',
+      r.code === 1 && r.failedNames.some((n) => n.startsWith('C9c')),
       `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
     );
   }

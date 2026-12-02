@@ -281,6 +281,23 @@ if (!summaryRaw) {
   }
 }
 
+// v2 队列的机器可读总表。**它和 v1 是两个不同的分母**——
+// v1 是冻结的 10 个独立样本，v2 是预注册 16 轮、开跑 16 轮、
+// 可用样本 12 个。简历包里两批数字必须能分清，所以这里把 v2 单独读出来。
+const evalSetRaw = readRepo('incident/runs/eval-set.json');
+let evalSet = null;
+let evalSetProblem = null;
+if (!evalSetRaw) {
+  evalSetProblem = '缺 incident/runs/eval-set.json';
+} else {
+  try {
+    evalSet = JSON.parse(evalSetRaw);
+  } catch (e) {
+    evalSetProblem = `v2 总表解析失败：${e.message}`;
+  }
+}
+const v2 = evalSet?.queues?.v2?.totals ?? null;
+
 if (!summary) {
   check('C6 简历包的独立样本数字与仓库总表一致', false, summaryProblem);
   check('C7 简历包没有落后于总表的旧口径', false, summaryProblem);
@@ -295,18 +312,37 @@ if (!summary) {
     Object.values(ratios.deployment_attribution ?? {}).map(String),
   );
 
+  /**
+   * 允许出现的数字集合 = **v1 口径 ∪ v2 口径**。
+   *
+   * 两个队列是两个不同的分母，简历包里可以同时出现两批数字——但每一批都必须
+   * 能在某个分母下对上总表。哪一批属于哪个分母，由 C9 的标记检查来保证。
+   */
+  const v2Root = v2 ? `${v2.root_cause_hit}/${v2.usable}` : null;
+  const v2Dep = v2 ? `${v2.deployment_correct}/${v2.usable}` : null;
+  const allowedRoot = new Set([
+    ...knownRootCause,
+    ...(v2Root ? [v2Root] : []),
+  ]);
+  const allowedAttribution = new Set([
+    ...knownAttribution,
+    ...(v2Dep ? [v2Dep] : []),
+  ]);
+  const allowedSamples = new Set([
+    String(totals.independent_samples),
+    ...(v2 ? [String(v2.independent)] : []),
+  ]);
+
   const sampleSeen = [
     ...new Set([...pkgText.matchAll(/(\d+)\s*个独立样本/g)].map((m) => m[1])),
   ];
-  const sampleBad = sampleSeen.filter(
-    (n) => Number(n) !== Number(totals.independent_samples),
-  );
+  const sampleBad = sampleSeen.filter((n) => !allowedSamples.has(n));
   check(
-    'C6 简历包的独立样本数字与仓库总表一致',
+    'C6 简历包的独立样本数字与仓库总表一致（v1 或 v2 分母）',
     sampleBad.length === 0,
     sampleSeen.length === 0
       ? '包内未出现独立样本数字（不校验）'
-      : `包内取值 ${JSON.stringify(sampleSeen)} / 总表 ${totals.independent_samples}`,
+      : `包内取值 ${JSON.stringify(sampleSeen)} / 总表允许 ${JSON.stringify([...allowedSamples])}`,
   );
 
   const rcSeen = [
@@ -316,13 +352,13 @@ if (!summary) {
       ),
     ),
   ];
-  const rcBad = rcSeen.filter((r) => !knownRootCause.has(r));
+  const rcBad = rcSeen.filter((r) => !allowedRoot.has(r));
   check(
-    'C6 简历包写的根因命中数与仓库总表一致',
+    'C6 简历包写的根因命中数与仓库总表一致（v1 或 v2 分母）',
     rcBad.length === 0,
     rcSeen.length === 0
       ? '包内未出现根因命中数字（不校验）'
-      : `包内取值 ${JSON.stringify(rcSeen)} / 总表允许 ${JSON.stringify([...knownRootCause])}`,
+      : `包内取值 ${JSON.stringify(rcSeen)} / 总表允许 ${JSON.stringify([...allowedRoot])}`,
   );
 
   const atSeen = [
@@ -332,37 +368,47 @@ if (!summary) {
       ),
     ),
   ];
-  const atBad = atSeen.filter((r) => !knownAttribution.has(r));
+  const atBad = atSeen.filter((r) => !allowedAttribution.has(r));
   check(
-    'C6 简历包写的发布归因数与仓库总表一致',
+    'C6 简历包写的发布归因数与仓库总表一致（v1 或 v2 分母）',
     atBad.length === 0,
     atSeen.length === 0
       ? '包内未出现发布归因数字（不校验）'
-      : `包内取值 ${JSON.stringify(atSeen)} / 总表允许 ${JSON.stringify([...knownAttribution])}`,
+      : `包内取值 ${JSON.stringify(atSeen)} / 总表允许 ${JSON.stringify([...allowedAttribution])}`,
   );
 
+  /**
+   * 分层归因（Q2）的期望值**按分母取**：v1 的分母是轮次数，v2 的分母是可用样本数。
+   * 别的分母（校准 31/31、分臂命中 5/5）不是 Q2 命中率的写法，
+   * 让这条检查去判它，就是**量错了东西**——判据自己犯过的毛病。
+   */
+  const q2Expected = (denom) => {
+    const d = Number(denom);
+    if (d === Number(totals.rounds)) return String(ratios.q2_layered_attribution);
+    if (v2 && d === Number(v2.usable)) {
+      return `${v2.quality_pass?.Q2}/${v2.usable}`;
+    }
+    return null;
+  };
   const q2Seen = [
     ...new Set(
       [...pkgText.matchAll(/分层归因[^0-9]{0,8}(\d+)\s*\/\s*(\d+)/g)]
         .map((m) => ({ raw: `${m[1]}/${m[2]}`, hits: +m[1], denom: +m[2] }))
-        // 只认**分母等于轮次数**的那种「命中数/轮次」写法。
-        // 别的分母（校准 31/31、分臂命中 5/5）不是 Q2 命中率的写法，
-        // 让这条检查去判它，就是**量错了东西**——判据自己犯过的毛病。
-        .filter((m) => m.denom === Number(totals.rounds))
+        .filter((m) => q2Expected(m.denom) !== null)
         .map((m) => m.raw),
     ),
   ];
   const q2Bad = q2Seen.filter(
-    (r) => r !== String(ratios.q2_layered_attribution),
+    (r) => r !== q2Expected(r.split('/')[1]),
   );
   check(
-    'C6 简历包写的分层归因命中数与仓库总表一致',
+    'C6 简历包写的分层归因命中数与仓库总表一致（按分母取期望值）',
     q2Bad.length === 0 && q2Seen.length > 0,
     q2Seen.length === 0
       ? '包内没写分层归因命中数——查不到就报错，不许静默跳过'
       : q2Bad.length === 0
-        ? `包内取值 ${JSON.stringify(q2Seen)} / 总表 ${ratios.q2_layered_attribution}`
-        : `包内取值 ${JSON.stringify(q2Seen)} / 总表 ${ratios.q2_layered_attribution}`,
+        ? `包内取值 ${JSON.stringify(q2Seen)} / 总表允许 v1 ${ratios.q2_layered_attribution}${v2 ? `、v2 ${v2.quality_pass?.Q2}/${v2.usable}` : ''}`
+        : `包内取值 ${JSON.stringify(q2Seen)} / 总表允许 v1 ${ratios.q2_layered_attribution}${v2 ? `、v2 ${v2.quality_pass?.Q2}/${v2.usable}` : ''}`,
   );
 
   // C7：总表已经跑出新结果，包里却还在说「重跑未执行」——那是**事实性过期**，
@@ -431,6 +477,106 @@ check(
   !!review0727 && review0727.includes('23h55m'),
   'audit-2026-10-27T0727Z.md',
 );
+
+// ---- C9 v2 队列的三个分母 ------------------------------------------------
+//
+// v1 与 v2 是**两个不同的分母**：v1 是冻结的 10 个独立样本；v2 是 2026-12-02
+// 预注册的 16 轮队列（开跑 16 轮、独立样本 16 个、可用样本 12 个）。
+// 两批数字同时出现在简历包里时，读者必须能分清哪批是哪个分母——所以：
+//   ① 包内的 v2 数字必须与仓库总表逐个对得上（分母取自总表，不是写死的）；
+//   ② 只要写了 v2 的数字，就必须带「评测集 v2」标记，否则会被读成 v1 的数；
+//   ③ 带了标记就必须把三个分母写全（开跑 / 独立 / 可用），不许只甩一个命中数。
+const V2_MARK = '评测集 v2';
+// 双项目包属同一个简历包家族，一并扫（它不在必备文件清单里）。
+const pkgTextAll = [pkgText, readPkg('paste-ready-双项目.md') ?? ''].join('\n');
+
+if (!v2) {
+  check('C9 包内 v2 数字与仓库总表一致', false, evalSetProblem);
+  check('C9b 写了 v2 数字就必须带 v2 分母标记', false, evalSetProblem);
+  check('C9c 带 v2 标记就必须写全三个分母', false, evalSetProblem);
+} else {
+  const usableSeen = [
+    ...new Set(
+      [...pkgTextAll.matchAll(/(\d+)\s*个?可用样本/g)].map((m) => +m[1]),
+    ),
+  ];
+  const startedSeen = [
+    ...new Set(
+      [...pkgTextAll.matchAll(/(\d+)\s*轮开跑|开跑\s*(\d+)\s*轮/g)].map((m) =>
+        +(m[1] ?? m[2]),
+      ),
+    ),
+  ];
+  // v2 的命中比：**分母等于可用样本数**的那种才算 v2 口径（v1 的分母是轮次数）。
+  const v2RootSeen = [
+    ...new Set(
+      [...pkgTextAll.matchAll(/根因命中\s*(\d+)\s*\/\s*(\d+)/g)]
+        .map((m) => ({ hits: +m[1], denom: +m[2] }))
+        .filter((m) => m.denom === Number(v2.usable))
+        .map((m) => m.hits),
+    ),
+  ];
+  const v2DepSeen = [
+    ...new Set(
+      [...pkgTextAll.matchAll(/发布归因\s*(\d+)\s*\/\s*(\d+)/g)]
+        .map((m) => ({ hits: +m[1], denom: +m[2] }))
+        .filter((m) => m.denom === Number(v2.usable))
+        .map((m) => m.hits),
+    ),
+  ];
+  const independentSeen = [
+    ...new Set(
+      [...pkgTextAll.matchAll(/(\d+)\s*个独立样本/g)].map((m) => +m[1]),
+    ),
+  ];
+
+  const usableBad = usableSeen.filter((n) => n !== Number(v2.usable));
+  const startedBad = startedSeen.filter((n) => n !== Number(v2.started));
+  const rootBad = v2RootSeen.filter((n) => n !== Number(v2.root_cause_hit));
+  const depBad = v2DepSeen.filter((n) => n !== Number(v2.deployment_correct));
+  const hasV2Numbers =
+    usableSeen.length + startedSeen.length + v2RootSeen.length + v2DepSeen.length >
+    0;
+  const markerPresent = pkgTextAll.includes(V2_MARK);
+
+  check(
+    'C9 包内 v2 数字与仓库总表一致',
+    usableBad.length === 0 &&
+      startedBad.length === 0 &&
+      rootBad.length === 0 &&
+      depBad.length === 0,
+    hasV2Numbers
+      ? `总表：开跑 ${v2.started}、独立 ${v2.independent}、可用 ${v2.usable}、根因 ${v2.root_cause_hit}、发布 ${v2.deployment_correct}` +
+        (usableBad.length + startedBad.length + rootBad.length + depBad.length
+          ? `；包内对不上：可用 ${JSON.stringify(usableBad)}、开跑 ${JSON.stringify(startedBad)}、根因 ${JSON.stringify(rootBad)}、发布 ${JSON.stringify(depBad)}`
+          : '')
+      : '包内未出现 v2 数字（不校验）',
+  );
+
+  check(
+    'C9b 写了 v2 数字就必须带 v2 分母标记',
+    !hasV2Numbers || markerPresent,
+    hasV2Numbers
+      ? markerPresent
+        ? `已写明「${V2_MARK}」`
+        : `包里写了 v2 的数字却没写「${V2_MARK}」——读者会把它当成 v1 的分母`
+      : '包内未出现 v2 数字（不校验）',
+  );
+
+  const denomComplete =
+    usableSeen.includes(Number(v2.usable)) &&
+    startedSeen.includes(Number(v2.started)) &&
+    independentSeen.includes(Number(v2.independent));
+  check(
+    'C9c 带 v2 标记就必须写全三个分母',
+    !markerPresent || denomComplete,
+    markerPresent
+      ? denomComplete
+        ? `开跑 ${v2.started} / 独立 ${v2.independent} / 可用 ${v2.usable} 都写了`
+        : `带标记但分母没写全：开跑 ${JSON.stringify(startedSeen)}、独立 ${JSON.stringify(independentSeen)}、可用 ${JSON.stringify(usableSeen)}`
+      : '包内未出现 v2 标记（不校验）',
+  );
+}
 
 // ---- D 禁写 ------------------------------------------------------------
 const bodyText = allBullets.join('\n');
