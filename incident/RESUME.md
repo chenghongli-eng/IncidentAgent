@@ -75,17 +75,21 @@ R2 那轮原先还被**判据假阳性**判成 `unclear`，该假阳性今天已
    工具：[runs/snapshot-target-source.mjs](runs/snapshot-target-source.mjs) +
    负对照（28 项）、[runs/restore-target-source.mjs](runs/restore-target-source.mjs) +
    负对照（20 项）。还原时**不打印密钥载体内容**，父目录不在就如实报失败、不凭空创建。
-3. **简历包按 12-01 的审计清单改好了暂存副本**（仓库外，真包**未动**）：
+3. **简历包按 12-01 的审计清单改好了，并在用户授权下覆盖了真包**
+   （`~/Desktop/文档/overleaf/miniclaw_incident相关/`，改前留 `.bak-20261202` 备份）：
    P0 把「五张证据面」改述为「三类逐面量化 + 两类轮转隔离」（因为独立性审计只实现了两类测量面）；
    P1 审计区补三段披露（证据面限制 / 判据假阳性修复的四步协议 / 默认真值闸门静默 13 天）；
    P2 新增 `claim-incident-104`（发布类轮次的证据面边界与日志通道修复）；另采纳审计目录里那份
    「结果先行」重排（只落在「当前可贴」，正文逐字未改）。
-   暂存副本校验 **23/23**、负对照 **18/18** 全绿。
-   **等用户授权**才覆盖 `~/Desktop/文档/overleaf/miniclaw_incident相关/`。
-4. **今天还没解决的两件**（都需要用户点头）：
-   ① 覆盖仓库外的简历包（真包）；② 给 `start-ci-artifact-isolated.sh` 补一行离线兜底
-   （R1 臂的启动脚本硬编码了公司挂载卷上的 Dockerfile 路径；`/persistent` 还在时不影响，
-   卷没了 R1 臂就起不来——R2 臂的启动脚本今天已补过同样的兜底）。
+   覆盖后**在真包目录上**重跑校验：23/23、负对照 18/18 全绿。
+   另加了一份 `paste-ready-双项目.md`（Folio 作辅线的双项目成稿）。
+4. **R1 臂的启动脚本补了离线兜底**（用户授权后改的，仓库外）：
+   `start-ci-artifact-isolated.sh` 原先硬编码从 `/persistent/.../Dockerfile` 读密钥，
+   卷没了 R1 臂就起不来；现在该文件不存在时退回
+   `~/incident-lab-archive/target-source-snapshots/pristine/Dockerfile`
+   （R2 臂的 `start-ci-artifact-release.sh` 早就有了同样的兜底）。
+   两条路径都单测过：挂载还在时走原路径，挂载没了时走归档副本（能提取到密钥，
+   字节数已验，**内容不打印**）。
 
 ## 二、冻结清单（不要再动）
 
