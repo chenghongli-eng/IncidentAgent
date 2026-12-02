@@ -58,6 +58,13 @@ const OUT_DIR = resolve(arg('--out', '') || '');
 const LEDGER = resolve(
   arg('--ledger', join(REPO_ROOT, 'incident/runs/real-target-rounds.json')),
 );
+/**
+ * v2 队列的总表。它与 v1 的台账是**两个不同的分母**（v1 = 10 个独立样本；
+ * v2 = 预注册 16 轮队列，可用样本 12 个），页面上必须分开写、不许相加。
+ */
+const EVAL_SET = resolve(
+  arg('--eval-set', join(REPO_ROOT, 'incident/runs/eval-set.json')),
+);
 const ALLOW_MISSING = flag('--allow-missing');
 // 排除规则（正则）。被排除的轮次**不会被静默丢掉**：名字会写在总览页上。
 const EXCLUDE = (arg('--exclude', '') || '')
@@ -467,25 +474,79 @@ function renderLedger(ledger) {
   ${qualityTable}`;
 }
 
+/**
+ * v2 队列（第二个分母）的一段口径说明。
+ *
+ * 为什么单独一段：v1 与 v2 的分母不同（10 个独立样本 vs 16 轮队列里的
+ * 12 个可用样本），把两批数字并排放在一张表里而不说清是哪个分母，
+ * 看的人会把它们相加或互相替代——那正是这个页面要防的事。
+ */
+function renderEvalSet(evalSet) {
+  const v2 = evalSet?.queues?.v2;
+  const t = v2?.totals;
+  if (!t) return '';
+  const q = t.quality_pass ?? null;
+  const qRows = q
+    ? Object.entries(q)
+        .map(
+          ([k, v]) =>
+            `<tr><td class="mono">${esc(k)}</td><td>${esc(String(v))} / ${esc(
+              String(t.usable ?? '—'),
+            )}</td></tr>`,
+        )
+        .join('')
+    : '';
+  const rows = [
+    ['开跑过', t.started],
+    ['独立样本', t.independent],
+    ['可用样本（命中只算在它上面）', t.usable],
+    ['根因命中', `${t.root_cause_hit} / ${t.usable}`],
+    ['发布归因正确', `${t.deployment_correct} / ${t.usable}`],
+    ['无效 / 污染轮（各有原因）', t.invalid_or_contaminated],
+  ]
+    .map(
+      ([label, val]) =>
+        `<tr><td>${esc(label)}</td><td class="mono">${esc(String(val ?? '—'))}</td></tr>`,
+    )
+    .join('');
+  return `<h3>评测集 v2（第二个分母）</h3>
+  <p class="dim">v2 是<b>另一个分母</b>，与上面 v1 的数字<b>不可相加、不可互相替代</b>：
+  三个分母逐层收紧（开跑过 → 独立样本 → 可用样本），命中只算在最窄的「可用样本」上。</p>
+  <div class="table-wrap"><table class="kv-table"><thead><tr><th>口径</th><th>数量</th></tr></thead>
+  <tbody>${rows}</tbody></table></div>
+  ${qRows ? `<div class="table-wrap"><table class="kv-table"><thead><tr><th>品质判据</th><th>通过 / 可用样本</th></tr></thead><tbody>${qRows}</tbody></table></div>` : ''}`;
+}
+
 function renderIndex(
   rounds,
   ledger,
   fingerprint,
   gaps = { missing: [], excluded: [] },
+  evalSet = null,
 ) {
   const official = new Set((ledger?.rounds ?? []).map((r) => r.round));
+  // v2 队列里的轮次（含注入前中止的那一行）——它们在账上，只是账是另一本。
+  const v2Stamps = new Set(
+    (evalSet?.queues?.v2?.rounds ?? []).map((r) => r.stamp),
+  );
   const missingStamps = new Set(gaps.missing.map((m) => m.stamp));
   const rows = rounds
     .map((r) => {
       const f = roundFacts(r);
       const inLedger = official.has(r.stamp);
+      const inV2 = v2Stamps.has(r.stamp);
       const gap = missingStamps.has(r.stamp);
+      const scopeLabel = inLedger
+        ? '<span class="tag tag-in">台账内</span>'
+        : inV2
+          ? '<span class="tag tag-v2">v2 队列</span>'
+          : '<span class="tag">台账外</span>';
       return `<tr>
       <td class="mono"><a href="rounds/${esc(r.stamp)}.html">${esc(r.stamp)}</a>${
         gap ? ' <span class="tag tag-missing">产物缺失</span>' : ''
       }</td>
       <td>${esc(f.fault)}</td>
-      <td>${inLedger ? '<span class="tag tag-in">台账内</span>' : '<span class="tag">台账外</span>'}</td>
+      <td>${scopeLabel}</td>
       <td class="${cellClass(f.valid)}">${f.valid === null ? '—' : fmtBool(f.valid)}</td>
       <td class="${cellClass(f.rootCause === 1)}">${f.rootCause ?? '—'}</td>
       <td>${esc(f.tier ?? '—')}</td>
@@ -550,6 +611,7 @@ function renderIndex(
 <section class="card">
   <h2>台账口径</h2>
   ${renderLedger(ledger)}
+  ${renderEvalSet(evalSet)}
   <p class="dim">总表的口径是<b>预注册的独立样本队列</b>；不在表里的轮次同样列在下面
   （那些是机制调试轮或未达独立性的轮次），列出来是为了不让任何一轮凭空消失。</p>
 </section>
@@ -778,6 +840,7 @@ export function buildSite({
   roundsDir,
   outDir,
   ledgerPath,
+  evalSetPath,
   allowMissing = false,
   exclude = [],
 }) {
@@ -796,8 +859,12 @@ export function buildSite({
   }
 
   const ledger = existsSync(ledgerPath) ? readJsonIfExists(ledgerPath) : null;
+  const evalSet =
+    evalSetPath && existsSync(evalSetPath)
+      ? readJsonIfExists(evalSetPath)
+      : null;
 
-  // 输入指纹：产物内容 + 总表内容（不含生成时刻）。
+  // 输入指纹：产物内容 + 两本总表的内容（不含生成时刻）。
   const hash = createHash('sha256');
   for (const r of rounds) {
     hash.update(r.stamp);
@@ -806,6 +873,7 @@ export function buildSite({
     if (r.manifest) hash.update(JSON.stringify(r.manifest));
   }
   if (ledger) hash.update(JSON.stringify(ledger));
+  if (evalSet) hash.update(JSON.stringify(evalSet));
   const fingerprint = hash.digest('hex').slice(0, 16);
 
   mkdirSync(outDir, { recursive: true });
@@ -821,7 +889,7 @@ export function buildSite({
 
   write(
     'index.html',
-    renderIndex(rounds, ledger, fingerprint, { missing, excluded }),
+    renderIndex(rounds, ledger, fingerprint, { missing, excluded }, evalSet),
   );
   for (const r of rounds) {
     write(`rounds/${r.stamp}.html`, renderRound(r, fingerprint));
@@ -905,6 +973,7 @@ tr:last-child td { border-bottom: none; }
 .tag-prompted { border-color: #fed7aa; color: #c2410c; background: #fff7ed; }
 .tag-conflict, .tag-unsupported { border-color: #fecaca; color: var(--bad); background: #fef2f2; }
 .tag-missing { border-color: #fed7aa; color: #c2410c; background: #fff7ed; }
+.tag-v2 { border-color: #ddd6fe; color: #6d28d9; background: #f5f3ff; }
 .card-warn { border-color: #fed7aa; background: #fffdf7; }
 .card-warn h2 { color: #c2410c; }
 .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
@@ -934,6 +1003,7 @@ if (
     roundsDir: ROUNDS_DIR,
     outDir: OUT_DIR,
     ledgerPath: LEDGER,
+    evalSetPath: EVAL_SET,
     allowMissing: ALLOW_MISSING,
     exclude: EXCLUDE,
   });

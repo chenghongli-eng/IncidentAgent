@@ -187,10 +187,15 @@ function writeFixture(
 const STAMP_OK = '2026-01-01T0000Z';
 const STAMP_MISSING = '2026-01-02T0000Z';
 const STAMP_EXCLUDED = '2026-01-03T0000Z';
+// 第二本账（v2 队列）里的轮次，与两本账都不在的轮次
+const STAMP_V2 = '2026-01-04T0000Z';
+const STAMP_OUT = '2026-01-05T0000Z';
 
 writeFixture(STAMP_OK);
 writeFixture(STAMP_MISSING, { score: null, manifest: null });
 writeFixture(STAMP_EXCLUDED);
+writeFixture(STAMP_V2, { manifest: { ...MANIFEST_A, stamp: STAMP_V2 } });
+writeFixture(STAMP_OUT, { manifest: { ...MANIFEST_A, stamp: STAMP_OUT } });
 
 const LEDGER = join(TMP, 'ledger.json');
 writeFileSync(
@@ -202,6 +207,35 @@ writeFileSync(
   }),
   'utf8',
 );
+
+// v2 队列的总表（第二个分母）。三本账的轮次互不相交：
+// STAMP_OK 在 v1 台账、STAMP_V2 在 v2 队列、STAMP_OUT 两本都没有。
+function evalSetFixture(rounds) {
+  return {
+    queues: {
+      v2: {
+        rounds,
+        totals: {
+          started: 1,
+          independent: 1,
+          usable: 1,
+          root_cause_hit: 1,
+          deployment_correct: 1,
+          invalid_or_contaminated: 0,
+          quality_pass: { Q1: 1, Q2: 1, Q3: 1, Q4: 1 },
+        },
+      },
+    },
+  };
+}
+const EVAL_SET = join(TMP, 'eval-set.json');
+writeFileSync(
+  EVAL_SET,
+  JSON.stringify(evalSetFixture([{ stamp: STAMP_V2 }])),
+  'utf8',
+);
+const EVAL_SET_EMPTY = join(TMP, 'eval-set-empty.json');
+writeFileSync(EVAL_SET_EMPTY, JSON.stringify(evalSetFixture([])), 'utf8');
 
 function runCli(args) {
   const res = spawnSync(process.execPath, [CLI, ...args], {
@@ -469,6 +503,86 @@ const mutPage2 = readFileSync(
 ok(
   mutPage2.includes('hit') && !mutPage2.includes('>miss<'),
   '近似正样本：原产物 → 页面显示 hit',
+);
+
+// ── 3.5 第二个分母（v2 队列）────────────────────────────────────────────────
+//
+// v1 台账与 v2 队列是**两本账**：页面必须把 v2 的轮次标成「v2 队列」，
+// 而不是含糊的「台账外」——「台账外」听起来像没入账，v2 的轮次是在账上的，
+// 只是账是另一本。
+section('第二个分母（v2 队列）');
+
+/** 从总览页里取出某一轮所在的那一行。 */
+function rowFor(html, stamp) {
+  const row = html.split('<tr>').find((r) => r.includes(stamp));
+  return row ?? '';
+}
+
+const scopeRun = runCli([
+  '--rounds',
+  ROUNDS,
+  '--out',
+  outDir('site-scope'),
+  '--ledger',
+  LEDGER,
+  '--eval-set',
+  EVAL_SET,
+  '--exclude',
+  `^${STAMP_MISSING}$|^${STAMP_EXCLUDED}$`,
+]);
+const scopeIndex = existsSync(outDir('site-scope'))
+  ? readFileSync(join(outDir('site-scope'), 'index.html'), 'utf8')
+  : '';
+ok(
+  scopeRun.code === 0,
+  '正样本：带 --eval-set 生成成功',
+  scopeRun.stderr.trim(),
+);
+ok(
+  rowFor(scopeIndex, STAMP_V2).includes('v2 队列') &&
+    !rowFor(scopeIndex, STAMP_V2).includes('台账外'),
+  '正样本：v2 队列里的轮次标成「v2 队列」，不是「台账外」',
+);
+ok(
+  rowFor(scopeIndex, STAMP_OK).includes('台账内'),
+  '近似正样本：v1 台账里的轮次仍标「台账内」',
+);
+ok(
+  rowFor(scopeIndex, STAMP_OUT).includes('台账外'),
+  '近似正样本：两本账都没有的轮次仍标「台账外」',
+);
+ok(
+  scopeIndex.includes('评测集 v2（第二个分母）') &&
+    scopeIndex.includes('可用样本'),
+  '正样本：页面上写出 v2 的三个分母',
+);
+ok(
+  scopeIndex.includes('不可相加') || scopeIndex.includes('不可互相替代'),
+  '正样本：页面上写明 v1 与 v2 的数字不可相加',
+);
+
+// 近似负样本：v2 总表里没有那一轮 → 标签必须回到「台账外」。
+// 这条证明标签**来自总表内容**，不是来自轮次名字的形状。
+const noV2Run = runCli([
+  '--rounds',
+  ROUNDS,
+  '--out',
+  outDir('site-nov2'),
+  '--ledger',
+  LEDGER,
+  '--eval-set',
+  EVAL_SET_EMPTY,
+  '--exclude',
+  `^${STAMP_MISSING}$|^${STAMP_EXCLUDED}$`,
+]);
+const noV2Index = existsSync(outDir('site-nov2'))
+  ? readFileSync(join(outDir('site-nov2'), 'index.html'), 'utf8')
+  : '';
+ok(
+  noV2Run.code === 0 &&
+    rowFor(noV2Index, STAMP_V2).includes('台账外') &&
+    !rowFor(noV2Index, STAMP_V2).includes('v2 队列'),
+  '近似负样本：v2 总表里没这一轮 → 标签回到「台账外」',
 );
 
 // ── 4. 不许毁东西 ────────────────────────────────────────────────────────────
