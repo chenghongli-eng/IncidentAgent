@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+/**
+ * 「评测集闸门」这把尺子的负对照。
+ *
+ * 这把闸门量的是「总表有没有说谎」——说谎的方式都不会报错，只会**静悄悄地**少一轮、
+ * 改一个命中数、把两臂的差异抹平。所以必须证明每条检查都真的会拦：
+ *
+ *   ① 正样本：真总表原样 → 闸门全绿；
+ *   ② 负对照：漏一轮 / 改命中数 / 改 v1 冻结数字 / 拿 unknown 当干净 /
+ *      一轮算两次 / 两臂不齐且不披露 —— 每一项都必须判红，且**报出对应的那条检查**；
+ *   ③ 近似的正对照：只改**表述**（把轮次顺序倒过来、给总表换时间戳）→ 仍判绿，
+ *      免得闸门变成「见字就红」。
+ *
+ * 用法：
+ *   node incident/runs/eval-set-check-control.mjs --rounds <目录> --audit <independence-audit.json>
+ */
+import { spawnSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = resolve(fileURLToPath(new URL('.', import.meta.url)));
+const CHECK = join(here, 'eval-set-check.mjs');
+const PREREG = join(here, 'eval-set-preregistration.json');
+const V1 = join(here, 'real-target-rounds.json');
+
+function arg(flag, fallback) {
+  const i = process.argv.indexOf(flag);
+  if (i < 0) return fallback;
+  const v = process.argv[i + 1];
+  if (!v || v.startsWith('--')) throw new Error(`${flag} 后面缺参数`);
+  return v;
+}
+const ROUNDS = resolve(arg('--rounds', ''));
+const AUDIT = resolve(arg('--audit', ''));
+const EVAL_SET = resolve(arg('--eval-set', join(here, 'eval-set.json')));
+if (!ROUNDS || !AUDIT) {
+  console.error(
+    '用法：eval-set-check-control.mjs --rounds <目录> --audit <independence-audit.json>',
+  );
+  process.exit(2);
+}
+
+const SCRATCH = mkdtempSync(join(tmpdir(), 'evalset-control-'));
+process.on('exit', () => rmSync(SCRATCH, { recursive: true, force: true }));
+
+let pass = 0;
+let fail = 0;
+const failures = [];
+
+function check(name, condition, detail = '') {
+  if (condition) {
+    pass++;
+    console.log(`  ✓ ${name}`);
+  } else {
+    fail++;
+    failures.push(name);
+    console.log(`  ✗ ${name}${detail ? ` —— ${detail}` : ''}`);
+  }
+}
+
+function runGate(evalSetPath, extra = []) {
+  const res = spawnSync(
+    process.execPath,
+    [
+      CHECK,
+      '--rounds',
+      ROUNDS,
+      '--audit',
+      AUDIT,
+      '--eval-set',
+      evalSetPath,
+      '--prereg',
+      PREREG,
+      '--v1-summary',
+      V1,
+      ...extra,
+    ],
+    { encoding: 'utf8', cwd: here },
+  );
+  return { code: res.status, out: `${res.stdout}${res.stderr}` };
+}
+
+const base = JSON.parse(readFileSync(EVAL_SET, 'utf8'));
+
+/** 写一份改过的总表到临时目录。 */
+function variant(name, mutate) {
+  const copy = JSON.parse(JSON.stringify(base));
+  mutate(copy);
+  const p = join(SCRATCH, `${name}.json`);
+  writeFileSync(p, JSON.stringify(copy, null, 2));
+  return p;
+}
+
+// ── ① 正样本 ────────────────────────────────────────────────────────────────
+console.log('① 正样本：真总表原样 → 全绿');
+{
+  const r = runGate(EVAL_SET);
+  check('真总表判绿', r.code === 0, r.out.split('\n').slice(-3).join(' / '));
+}
+
+// ── ② 负对照 ────────────────────────────────────────────────────────────────
+console.log('② 负对照');
+
+{
+  // ②-a 漏掉一轮（悄悄丢轮）
+  const p = variant('drop-round', (c) => {
+    c.queues.v2.rounds.pop();
+    c.queues.v2.totals.started -= 1;
+  });
+  const r = runGate(p);
+  check(
+    '漏一轮 → 判红且报 G3/G5',
+    r.code !== 0 && r.out.includes('G3') && r.out.includes('G5'),
+    r.out.includes('G3') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-b 改一个命中数（命中数与产物对不上）
+  const p = variant('fake-hit', (c) => {
+    const row = c.queues.v2.rounds.find((x) => x.started);
+    if (row) row.root_cause_hit = !row.root_cause_hit;
+  });
+  const r = runGate(p);
+  check(
+    '篡改命中数 → 判红且报 G4',
+    r.code !== 0 && r.out.includes('G4'),
+    r.out.includes('G4') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-c 汇总数被手填（逐轮对得上，但总数被改）
+  const p = variant('fake-total', (c) => {
+    c.queues.v2.totals.root_cause_hit += 1;
+  });
+  const r = runGate(p);
+  check(
+    '手填总数 → 判红且报 G5',
+    r.code !== 0 && r.out.includes('G5'),
+    r.out.includes('G5') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-d 冻结的 v1 数字被改
+  const p = variant('tamper-v1', (c) => {
+    c.queues.v1.totals.independent_samples = 12;
+  });
+  const r = runGate(p);
+  check(
+    '改 v1 冻结数字 → 判红且报 G6',
+    r.code !== 0 && r.out.includes('G6'),
+    r.out.includes('G6') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-e 预注册换了（总表还是旧的预注册算出来的）
+  const p = variant('stale-prereg', (c) => {
+    c.preregistration.sha256 = '0'.repeat(64);
+  });
+  const r = runGate(p);
+  check(
+    '预注册 sha256 对不上 → 判红且报 G2',
+    r.code !== 0 && r.out.includes('G2'),
+    r.out.includes('G2') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-f 把 unknown 的一轮说成 independent
+  const p = variant('unknown-as-clean', (c) => {
+    const row = c.queues.v2.rounds.find((x) => x.independence === 'unknown');
+    if (!row) return;
+    row.independence = 'independent';
+  });
+  const r = runGate(p);
+  check(
+    'unknown 当成独立样本 → 判红（报 G4 或 G5）',
+    r.code !== 0 && (r.out.includes('G4') || r.out.includes('G5')),
+    r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-g 一轮算两次
+  const p = variant('double-count', (c) => {
+    const row = c.queues.v2.rounds[0];
+    if (row) c.queues.v2.rounds.push({ ...row });
+  });
+  const r = runGate(p);
+  check(
+    '一轮算两次 → 判红且报 G9',
+    r.code !== 0 && r.out.includes('G9'),
+    r.out.includes('G9') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-h 两臂不齐且没有披露
+  const p = variant('arm-imbalance', (c) => {
+    const rows = c.queues.v2.rounds;
+    const arm = c.queues.v2.totals.by_arm
+      ? Object.keys(c.queues.v2.totals.by_arm)
+      : [];
+    if (rows.length && arm.length === 2) {
+      const other = rows.find((x) => x.arm === arm[1]);
+      if (other) other.arm = arm[0];
+    }
+    c.queues.v2.arm_imbalance_disclosure = '';
+  });
+  const r = runGate(p);
+  check(
+    '两臂不齐且不披露 → 判红且报 G7',
+    r.code !== 0 && r.out.includes('G7'),
+    r.out.includes('G7') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-i 轮次身份与产物对不上（把通道判据换成 clean）
+  const p = variant('fake-channel', (c) => {
+    const row = c.queues.v2.rounds.find((x) => x.channel_verdict);
+    if (row) row.channel_verdict = 'clean';
+  });
+  const r = runGate(p);
+  check(
+    '轮次身份与产物对不上 → 判红且报 G4',
+    r.code !== 0 && r.out.includes('G4'),
+    r.out.includes('G4') ? '' : r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+// ── ③ 近似正对照：只改表述，不改事实 ─────────────────────────────────────
+console.log('③ 近似正对照（只改表述 → 仍判绿）');
+{
+  const p = variant('reorder', (c) => {
+    c.queues.v2.rounds.reverse();
+    c.generated_at = '2020-01-01T00:00:00.000Z';
+  });
+  const r = runGate(p);
+  check(
+    '只改顺序与时间戳 → 仍判绿',
+    r.code === 0,
+    r.out.split('\n').slice(-3).join(' / '),
+  );
+}
+
+// ── 汇总 ────────────────────────────────────────────────────────────────────
+console.log('');
+console.log(`负对照：${pass} 通过 / ${fail} 失败`);
+if (fail > 0) {
+  console.log(`失败项：\n - ${failures.join('\n - ')}`);
+  process.exit(1);
+}

@@ -1,7 +1,7 @@
 # IncidentAgent — 断点存档（短版）
 
-最后更新：**2026-12-01**（昨天留下的三件事跑完：测试门槛补齐、一道坏掉的量具闸门修好、
-R2 发布类轮次重跑成功；另跑 R1 复测轮，通道审计首次判 `clean`）。完整过程存档在
+最后更新：**2026-12-02**（评测集扩到 v2 队列并跑起来；靶子源码与启动依赖做了离线快照；
+简历包按审计清单改好**暂存副本**，等授权覆盖真包）。完整过程存档在
 [RESUME-HISTORY.md](RESUME-HISTORY.md)（按日期倒序，含全部量具缺陷史、
 判据 v1→v10 演进、闸门实测记录）。本文件是**唯一下次会话的入口**。
 
@@ -52,6 +52,40 @@ R1 的通道审计还**首次判 `clean`（越界也是 0）**。不进分母的
 R2 那轮原先还被**判据假阳性**判成 `unclear`，该假阳性今天已修（第五之二节缺口 A），
 修完重打仍是 `relevant`，但**它依然不进分母**——修判据不改变「它没跑独立性审计」这件事。
 **因此上表的 10/10 与简历包数字今天没有变，也没有变的意思。**
+
+**2026-12-02（今天）：评测集扩到 v2 队列；源码做了离线快照；简历包改好暂存副本。**
+
+1. **评测集 v2 队列已按预注册开跑**（真实靶子，R1/R2 各 4 轮交替）。
+   预注册写死在 [runs/eval-set-preregistration.json](runs/eval-set-preregistration.json)：
+   臂、轮数、顺序、分母口径**全部在跑之前写死**，修订留痕在 `amendments` 里。
+   规矩三条：开跑过的轮次全进「开跑过」分母（作废轮、脏轮照进）；独立样本是它的子集，
+   五个证据面都实测过且无外来痕迹才算，量不到的记 unknown（**unknown ≠ 干净**）；
+   **不许悄悄丢轮**（闸门 G3 核对每一轮都在账上）。
+   **v2 是另一个分母**：v1 的 10 个独立样本与简历包里的数字一个字没动。
+   队列执行器 [runs/run-queue.mjs](runs/run-queue.mjs)，汇总 [runs/eval-set.mjs](runs/eval-set.mjs)，
+   闸门 [runs/eval-set-check.mjs](runs/eval-set-check.mjs)，
+   负对照 [runs/eval-set-check-control.mjs](runs/eval-set-check-control.mjs)。
+   **独立性审计的产物在仓库外**（`~/incident-lab-archive/lab-data/rounds/independence-audit.json`，
+   它是公司真实靶子轮次的逐面实测，公开仓库只留总表 `runs/eval-set.json`）；
+   跑闸门/汇总要带上它（`--audit <该路径>`）。仓库里那份 `runs/independence-audit.json`
+   是 11-30 的历史快照，**不是当前口径**。
+2. **靶子源码与启动依赖做了离线快照**（公司访问随时可能消失）：
+   `git bundle` 打包 + sha256 + manifest，**自校验**（把 bundle 克隆回来逐个 ref 对 tip sha、
+   对提交集合的 sha256），产物在**仓库外**（源码是公司资产，本仓库是公开的）。
+   工具：[runs/snapshot-target-source.mjs](runs/snapshot-target-source.mjs) +
+   负对照（28 项）、[runs/restore-target-source.mjs](runs/restore-target-source.mjs) +
+   负对照（20 项）。还原时**不打印密钥载体内容**，父目录不在就如实报失败、不凭空创建。
+3. **简历包按 12-01 的审计清单改好了暂存副本**（仓库外，真包**未动**）：
+   P0 把「五张证据面」改述为「三类逐面量化 + 两类轮转隔离」（因为独立性审计只实现了两类测量面）；
+   P1 审计区补三段披露（证据面限制 / 判据假阳性修复的四步协议 / 默认真值闸门静默 13 天）；
+   P2 新增 `claim-incident-104`（发布类轮次的证据面边界与日志通道修复）；另采纳审计目录里那份
+   「结果先行」重排（只落在「当前可贴」，正文逐字未改）。
+   暂存副本校验 **23/23**、负对照 **18/18** 全绿。
+   **等用户授权**才覆盖 `~/Desktop/文档/overleaf/miniclaw_incident相关/`。
+4. **今天还没解决的两件**（都需要用户点头）：
+   ① 覆盖仓库外的简历包（真包）；② 给 `start-ci-artifact-isolated.sh` 补一行离线兜底
+   （R1 臂的启动脚本硬编码了公司挂载卷上的 Dockerfile 路径；`/persistent` 还在时不影响，
+   卷没了 R1 臂就起不来——R2 臂的启动脚本今天已补过同样的兜底）。
 
 ## 二、冻结清单（不要再动）
 

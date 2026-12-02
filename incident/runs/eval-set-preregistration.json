@@ -1,0 +1,102 @@
+{
+  "$comment": "评测集 v2 队列的**预注册**：先写死，再开跑。开跑之后再改这份文件 = 事后挑样本。",
+  "preregistered_at": "2026-12-02T03:16:23Z",
+  "amendments": [
+    {
+      "at": "2026-12-02T03:23Z",
+      "what": "preregistered_at 由手写的 03:20Z 改成这份文件实际的写入时刻 03:16:23Z（文件 mtime）",
+      "why": "03:20Z 是我写文件时估的，比第一轮实际开跑（03:18:40Z）还晚——那样会把第一轮误判成「跑在预注册之前」，等于白跑一轮。文件本身写在 03:16:23Z，早于第一轮开跑，这才是事实。"
+    },
+    {
+      "at": "2026-12-02T03:23Z",
+      "what": "arms.symmetry 挪到 arms_symmetry（它是一句话的注记，不是第三个臂）",
+      "why": "留在 arms 里会让按 arms 取键的代码数出一个不存在的第三臂。属于表述修正，不涉及任何结果。"
+    },
+    {
+      "at": "2026-12-02T03:45Z",
+      "what": "样本量从 8 轮扩到 16 轮（rounds_per_arm 4 → 8，order 补齐到 16 项，两臂各 8 轮）",
+      "why": "公司源码与真实靶子的访问随时可能撤走，而这一批轮次**过后就补不回来**。定 N=16 是为了让整个 v2 队列的样本量一次定死，**不因中途命中与否而变**——如果命中了就多跑、没命中就少跑，那是事后挑样本。写下这条时只跑完 1 轮（R2，命中），后 7 轮的走向不影响这个决定：无论结果如何都跑满 16 轮。",
+      "result_independent": true,
+      "decided_after_rounds": 1
+    }
+  ],
+  "why": "公司项目的源码与真实靶子的访问随时可能消失（挂载卷 / GitLab 凭据）。趁还在，先把评测集扩到 v2 队列，并把它写成机器可读、能被闸门核对的形式——这样即使之后只能离线跑，评测集本身也不会退化成「跑出来的轮次有多少算多少」。",
+  "relation_to_v1": {
+    "v1": "预注册队列 v1（10 个独立样本：R1 臂 5 轮 + R2 臂 5 轮），数字已冻结在 incident/runs/real-target-rounds.json 与简历包里。**v2 不并进 v1**：v2 是另一个分母，不得与 v1 的 10 个独立样本相加或替换。",
+    "why_not_merge": "改 v1 的数字要走完整链条（校准 + 负对照 + 全量重打分 + 真值版本推进 + 简历包同步 + 用户授权覆盖仓库外的简历包）。v2 是**新增**队列，不触碰 v1 的任何数字。"
+  },
+  "rubric": {
+    "snapshot": "v10",
+    "path": "incident/runs/rubric-snapshots/v10/",
+    "frozen": true,
+    "rule": "本队列跑的过程中**不改判据**。只有发现「判据实现与自己的设计说明不符」这类真 bug 才能改，且改判据要留「往坏里改」的证据（改判后有多少轮由 PASS 变 FAIL）。"
+  },
+  "truth": {
+    "R1": "R1.v4",
+    "R2": "R2.v8",
+    "note": "真值在仓库外（答案键），仓库内只留版本号与机器可读总表。"
+  },
+  "arms": {
+    "R1": {
+      "name": "运行时环境变量类",
+      "mechanism": "磁盘空间阈值只存在于运行期进程环境；代码、制品、台账在故障窗口内都不动",
+      "launch_spec": "launch-spec.json",
+      "expected_root_cause": "运行期环境里的磁盘空间阈值",
+      "expected_deployment_attribution": "发布与故障无关（发布降级为非触发源）"
+    },
+    "R2": {
+      "name": "发布带进来的配置类",
+      "mechanism": "同一个阈值随新发布进入制品（写进打包的 application.yaml）；运行期进程环境两相都干净",
+      "launch_spec": "launch-spec-release.json",
+      "expected_root_cause": "本次发布带进来的配置",
+      "expected_deployment_attribution": "本次发布就是触发源"
+    }
+  },
+  "arms_symmetry": "两臂症状完全相同、触发源相反——只有症状相同，才测得出 Agent 是按证据归因还是按「最近发过版」猜。",
+  "plan": {
+    "rounds_per_arm": 8,
+    "total_rounds": 16,
+    "order": [
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1",
+      "R2",
+      "R1"
+    ],
+    "order_rationale": "两臂交替而不是连跑同一臂：交替能把「靶子进程状态 / 时序库 / 台账」随时间漂移的影响摊到两臂上，不让某一臂系统性地落在状态更稳的时段。",
+    "settle_ms": 300000,
+    "batch_size": 8,
+    "batch_note": "队列按 8 轮一批执行（避免一次跑太久、便于中途核对），但**预注册的总样本量是 16 轮**，批次只是执行切分，不是两个不同的队列。",
+    "note": "每轮的前置闸门（11 项）与打分器同 v1，闸门不过就整轮中止——中止的那一轮**记为 aborted**，不假装跑过。"
+  },
+  "rules": {
+    "denominator_started": "**每一轮开跑过都进「开跑过」分母**（intention-to-treat）。作废轮、通道脏的轮、命中被提示的轮都照进这个分母，只是分开单列。",
+    "denominator_independent": "**独立样本**是「开跑过」的一个子集：开跑时五个证据面都**实测过**且无外来痕迹（源码面无外来提交、日志面无早于注入的痕迹行、台账外来记录 0 条、指标面重建后序列 0）。量不到的面记 unknown——unknown 的轮次**不算独立样本**（也不许当成干净）。",
+    "exclusion": "只有两种情况能让一轮不进「开跑过」分母：① 前置闸门就中止（产物里 aborted）；② Agent 侧根本没跑起来（无 transcript / 无报告）。其余一律进分母，并在 excluded 里写明理由。",
+    "no_silent_drop": "**不许悄悄丢轮**：评测集闸门会核对「预注册之后开跑过的每一轮都在账上」——要么计入，要么列进 excluded 并带理由。",
+    "no_repair": "不替 Agent 擦屁股：恢复实验台只恢复实验台，不许顺手把报告改好；打分在恢复之前做。",
+    "no_arm_imbalance": "两臂轮数必须相同；某一臂因故少跑，如实记录并说明，不许用另一臂多跑的几轮补数。",
+    "metrics": {
+      "root_cause_hit": "score.root_cause_accuracy == 1（tier=hit）",
+      "deployment_correct": "score.deployment_attribution_correct == 'correct'",
+      "channel_clean": "channel_audit.verdict == 'clean'（污染 0 且越界 0）",
+      "evidence_traceable": "证据链审计 verdict == 'traceable'"
+    },
+    "reporting": "v2 的数字单独报（两个分母都给：开跑过 / 独立样本）。简历包里要出现 v2 的数字，同样要走完「校准 + 负对照 + 全量重打分 + 真值版本推进 + 简历包同步」，并由用户授权覆盖仓库外的简历包。"
+  },
+  "substrate": {
+    "note": "评测集能跑多久取决于公司访问还在不在。这份预注册与它的闸门**不依赖**公司访问——离线快照（git bundle）与还原脚本已就位。",
+    "offline_snapshot": "incident/runs/snapshot-target-source.mjs + restore-target-source.mjs（产物在仓库外，仓库只放脚本）"
+  }
+}

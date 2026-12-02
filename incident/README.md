@@ -71,38 +71,47 @@
 
 ## 量具（冻结区）
 
-| 脚本                                                                                 | 作用                                                                                                                               |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [runs/score-report.mjs](runs/score-report.mjs)                                       | 打分器：读报告 + 判据 → 分数文件                                                                                                   |
-| [runs/calibrate-scorer.mjs](runs/calibrate-scorer.mjs)                               | 判据校准：16 条样例必须与判据预期一致                                                                                              |
-| [runs/rescore-all.mjs](runs/rescore-all.mjs)                                         | 用当前判据重打分全部历史轮次                                                                                                       |
-| [runs/run-round.mjs](runs/run-round.mjs)                                             | 一轮的编排：前置闸门 → 摆静默态 → 清面 → 注入 → 等告警 → 跑 Agent → 通道审计 → 打分 → 恢复                                         |
-| [runs/channel-audit.mjs](runs/channel-audit.mjs)                                     | 通道合规审计：区分**污染**（作废轮次）与**越界**（记录但不作废）                                                                   |
-| [runs/independence-audit.mjs](runs/independence-audit.mjs)                           | 样本独立性审计：三张证据面（通道日志 / 运行实例日志 / 源码快照）上有没有**早于本轮注入**的痕迹；量不到的面记 unknown，不当成干净   |
-| [runs/independence-surfaces.mjs](runs/independence-surfaces.mjs)                     | 上面那把尺子的实现；`run-round.mjs` 开跑前的源码面闸门用**同一个模块**，两边不能各量各的                                           |
-| [runs/independence-audit-control.mjs](runs/independence-audit-control.mjs)           | 独立性审计的负对照（7 条）：有外来提交→污染、去掉就独立、量不到→未知、空目录≠干净、以开跑时实测为准                                |
-| [runs/leak-scan.mjs](runs/leak-scan.mjs)                                             | 泄漏扫描：查工作区外的答案键是否被读进会话                                                                                         |
-| [runs/gate-w-workspace-isolation.mjs](runs/gate-w-workspace-isolation.mjs)           | 闸门 W：工作区与答案键不相邻                                                                                                       |
-| [runs/control-arms.mjs](runs/control-arms.mjs)                                       | 受控对照实验：同一次故障的三臂对照，用于验证"两个条件叠加"的论断                                                                   |
-| [runs/round-table.mjs](runs/round-table.mjs)                                         | 把 manifest + score 汇总成一张指标表                                                                                               |
-| [runs/check-target.mjs](runs/check-target.mjs)                                       | 交付体检：一条命令回答「这个靶子的接入合格吗」（D0–D2 交付专有 + P1–P5 真实靶子闸门）                                              |
-| [runs/q2-layer-audit.mjs](runs/q2-layer-audit.mjs)                                   | 分层归因的**实质**审计：每层有没有内容、有没有证据（冻结判据的 Q2 只量词，这把尺子量内容）                                         |
-| [runs/q2-layer-audit-control.mjs](runs/q2-layer-audit-control.mjs)                   | 上面那把尺子的负对照：照抄契约模板（标签齐全、内容全是占位符）**不算**分层                                                         |
-| [runs/evidence-audit.mjs](runs/evidence-audit.mjs)                                   | **Eval V2 证据链审计（旁路）**：报告里的事实是不是本轮真观测到的（见 [EVAL-V2.md](EVAL-V2.md)）                                    |
-| [runs/evidence-audit-control.mjs](runs/evidence-audit-control.mjs)                   | 上面那把尺子的负对照（14 条）：忠实报告必须干净，编造证据必须被抓出来                                                              |
-| [runs/evidence-audit-all.mjs](runs/evidence-audit-all.mjs)                           | 批量跑证据链审计，给历史轮次补 V2 产物（另存 `evidence-audit-<stamp>.json`，不改历史 manifest）                                    |
-| [runs/verify-default-truth.mjs](runs/verify-default-truth.mjs)                       | 默认真值闸门：默认口径重打 == 已采纳口径 == 落盘分数 == 官方总表；另一个分母（如回放族）单独记账跳过，不崩闸门                     |
-| [runs/verify-default-truth-control.mjs](runs/verify-default-truth-control.mjs)       | 上面那道闸门的负对照：R1 轮次确实被查、落盘分数改坏必须判红、混进另一个分母不连坐（R1 仍被查）                                     |
-| [runs/replay/score-replay.mjs](runs/replay/score-replay.mjs)                         | 回放场景族的打分入口：用**冻结快照**判据 + 分层实质审计，两把尺子并列                                                              |
-| [runs/replay/replay-control.mjs](runs/replay/replay-control.mjs)                     | 回放族的负对照 + 漂移守卫（真值的 Q2 词表必须与冻结判据逐字相同）                                                                  |
-| [runs/replay/build-replay-summary.mjs](runs/replay/build-replay-summary.mjs)         | 把回放族的轮次结果汇成仓库内机器可读的总表 `runs/replay/replay-rounds.json`                                                        |
-| [runs/build-prompt-v2-summary.mjs](runs/build-prompt-v2-summary.mjs)                 | 把 **prompt v2 队列**的轮次结果汇成台账 `runs/prompt-v2-rounds.json`（与 v1 总表**不合并**，规则见预注册）                         |
-| [runs/prompt-v2-preregistration.md](runs/prompt-v2-preregistration.md)               | prompt v2 队列的**预注册**（含看结果之前的修订记录）：三个分母、计数规则、「不许为了让某轮通过而改尺子」                           |
-| [runs/prompt-v2-results.md](runs/prompt-v2-results.md)                               | prompt v2 队列的结果与**必须披露的混淆项**（沙箱同时变了、样本量小、一处判据假阳性）                                               |
-| [runs/deployment-referent.mjs](runs/deployment-referent.mjs)                         | 部署归因 D1 的**指代物绑定规则**（唯一词表）：否定必须绑在「本次发布类名词」上——同一句、紧邻、宾语明确                             |
-| [runs/deployment-referent-control.mjs](runs/deployment-referent-control.mjs)         | 上面那条规则的校准 + 负对照（26 项）：14 条措辞命中表、旧判据必须判错、近似正样本、过度排除护栏、R1 臂回归、落盘一致、真实轮次翻转 |
-| [runs/build-deployment-referent-truth.mjs](runs/build-deployment-referent-truth.mjs) | 用仓库里的词表把一份真值升级成下一版（真值文件在仓库外，判据在仓库内，这里是唯一接口）                                             |
-| `runs/*-control.mjs`                                                                 | 负对照：证明量具**认得出**也**认不得**                                                                                             |
+| 脚本                                                                                 | 作用                                                                                                                                                       |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [runs/score-report.mjs](runs/score-report.mjs)                                       | 打分器：读报告 + 判据 → 分数文件                                                                                                                           |
+| [runs/calibrate-scorer.mjs](runs/calibrate-scorer.mjs)                               | 判据校准：16 条样例必须与判据预期一致                                                                                                                      |
+| [runs/rescore-all.mjs](runs/rescore-all.mjs)                                         | 用当前判据重打分全部历史轮次                                                                                                                               |
+| [runs/run-round.mjs](runs/run-round.mjs)                                             | 一轮的编排：前置闸门 → 摆静默态 → 清面 → 注入 → 等告警 → 跑 Agent → 通道审计 → 打分 → 恢复                                                                 |
+| [runs/channel-audit.mjs](runs/channel-audit.mjs)                                     | 通道合规审计：区分**污染**（作废轮次）与**越界**（记录但不作废）                                                                                           |
+| [runs/independence-audit.mjs](runs/independence-audit.mjs)                           | 样本独立性审计：**五张证据面**（通道日志 / 运行实例日志 / 源码快照 / 部署台账 / 指标时序）上有没有**早于本轮注入**的痕迹；量不到的面记 unknown，不当成干净 |
+| [runs/independence-surfaces.mjs](runs/independence-surfaces.mjs)                     | 上面那把尺子的实现；`run-round.mjs` 开跑前的源码面闸门用**同一个模块**，两边不能各量各的                                                                   |
+| [runs/independence-audit-control.mjs](runs/independence-audit-control.mjs)           | 独立性审计的负对照（7 条）：有外来提交→污染、去掉就独立、量不到→未知、空目录≠干净、以开跑时实测为准                                                        |
+| [runs/leak-scan.mjs](runs/leak-scan.mjs)                                             | 泄漏扫描：查工作区外的答案键是否被读进会话                                                                                                                 |
+| [runs/gate-w-workspace-isolation.mjs](runs/gate-w-workspace-isolation.mjs)           | 闸门 W：工作区与答案键不相邻                                                                                                                               |
+| [runs/control-arms.mjs](runs/control-arms.mjs)                                       | 受控对照实验：同一次故障的三臂对照，用于验证"两个条件叠加"的论断                                                                                           |
+| [runs/round-table.mjs](runs/round-table.mjs)                                         | 把 manifest + score 汇总成一张指标表                                                                                                                       |
+| [runs/check-target.mjs](runs/check-target.mjs)                                       | 交付体检：一条命令回答「这个靶子的接入合格吗」（D0–D2 交付专有 + P1–P5 真实靶子闸门）                                                                      |
+| [runs/q2-layer-audit.mjs](runs/q2-layer-audit.mjs)                                   | 分层归因的**实质**审计：每层有没有内容、有没有证据（冻结判据的 Q2 只量词，这把尺子量内容）                                                                 |
+| [runs/q2-layer-audit-control.mjs](runs/q2-layer-audit-control.mjs)                   | 上面那把尺子的负对照：照抄契约模板（标签齐全、内容全是占位符）**不算**分层                                                                                 |
+| [runs/evidence-audit.mjs](runs/evidence-audit.mjs)                                   | **Eval V2 证据链审计（旁路）**：报告里的事实是不是本轮真观测到的（见 [EVAL-V2.md](EVAL-V2.md)）                                                            |
+| [runs/evidence-audit-control.mjs](runs/evidence-audit-control.mjs)                   | 上面那把尺子的负对照（14 条）：忠实报告必须干净，编造证据必须被抓出来                                                                                      |
+| [runs/evidence-audit-all.mjs](runs/evidence-audit-all.mjs)                           | 批量跑证据链审计，给历史轮次补 V2 产物（另存 `evidence-audit-<stamp>.json`，不改历史 manifest）                                                            |
+| [runs/verify-default-truth.mjs](runs/verify-default-truth.mjs)                       | 默认真值闸门：默认口径重打 == 已采纳口径 == 落盘分数 == 官方总表；另一个分母（如回放族）单独记账跳过，不崩闸门                                             |
+| [runs/verify-default-truth-control.mjs](runs/verify-default-truth-control.mjs)       | 上面那道闸门的负对照：R1 轮次确实被查、落盘分数改坏必须判红、混进另一个分母不连坐（R1 仍被查）                                                             |
+| [runs/replay/score-replay.mjs](runs/replay/score-replay.mjs)                         | 回放场景族的打分入口：用**冻结快照**判据 + 分层实质审计，两把尺子并列                                                                                      |
+| [runs/replay/replay-control.mjs](runs/replay/replay-control.mjs)                     | 回放族的负对照 + 漂移守卫（真值的 Q2 词表必须与冻结判据逐字相同）                                                                                          |
+| [runs/replay/build-replay-summary.mjs](runs/replay/build-replay-summary.mjs)         | 把回放族的轮次结果汇成仓库内机器可读的总表 `runs/replay/replay-rounds.json`                                                                                |
+| [runs/build-prompt-v2-summary.mjs](runs/build-prompt-v2-summary.mjs)                 | 把 **prompt v2 队列**的轮次结果汇成台账 `runs/prompt-v2-rounds.json`（与 v1 总表**不合并**，规则见预注册）                                                 |
+| [runs/prompt-v2-preregistration.md](runs/prompt-v2-preregistration.md)               | prompt v2 队列的**预注册**（含看结果之前的修订记录）：三个分母、计数规则、「不许为了让某轮通过而改尺子」                                                   |
+| [runs/prompt-v2-results.md](runs/prompt-v2-results.md)                               | prompt v2 队列的结果与**必须披露的混淆项**（沙箱同时变了、样本量小、一处判据假阳性）                                                                       |
+| [runs/deployment-referent.mjs](runs/deployment-referent.mjs)                         | 部署归因 D1 的**指代物绑定规则**（唯一词表）：否定必须绑在「本次发布类名词」上——同一句、紧邻、宾语明确                                                     |
+| [runs/deployment-referent-control.mjs](runs/deployment-referent-control.mjs)         | 上面那条规则的校准 + 负对照（26 项）：14 条措辞命中表、旧判据必须判错、近似正样本、过度排除护栏、R1 臂回归、落盘一致、真实轮次翻转                         |
+| [runs/build-deployment-referent-truth.mjs](runs/build-deployment-referent-truth.mjs) | 用仓库里的词表把一份真值升级成下一版（真值文件在仓库外，判据在仓库内，这里是唯一接口）                                                                     |
+| [runs/eval-set-preregistration.json](runs/eval-set-preregistration.json)             | 评测集 v2 队列的**预注册**：臂、轮数、顺序、分母口径，**跑之前写死**；修订留痕在 `amendments` 里                                                           |
+| [runs/run-queue.mjs](runs/run-queue.mjs)                                             | 按预注册顺序跑队列：中止的轮次照记，连续两轮中止才停；每轮的完整输出单独落一份                                                                             |
+| [runs/eval-set.mjs](runs/eval-set.mjs)                                               | 把评测集轮次汇成仓库内机器可读的总表 `runs/eval-set.json`；逐轮身份与汇总数**全部从产物重算**                                                              |
+| [runs/eval-set-check.mjs](runs/eval-set-check.mjs)                                   | 评测集闸门：漏轮 / 改命中数 / 改 v1 冻结数字 / unknown 当干净 / 一轮算两次 / 两臂不齐不披露——逐条判红                                                      |
+| [runs/eval-set-check-control.mjs](runs/eval-set-check-control.mjs)                   | 上面那道闸门的负对照：每一项都要证明会拦得住，外加一对「只改表述」的近似正对照                                                                             |
+| [runs/snapshot-target-source.mjs](runs/snapshot-target-source.mjs)                   | 靶子源码的**离线快照**（git bundle + sha256 + 自校验）；输出必须在仓库外，产物不打印密钥                                                                   |
+| [runs/snapshot-target-source-control.mjs](runs/snapshot-target-source-control.mjs)   | 上面那把尺子的负对照：坏 bundle / 缺 bundle / 篡改 manifest / 输出落进公开仓库——逐条判红                                                                   |
+| [runs/restore-target-source.mjs](runs/restore-target-source.mjs)                     | 从离线快照复原靶子源码与启动依赖（密钥载体按需复原，**不打印内容**；父目录不在就不凭空创建）                                                               |
+| [runs/restore-target-source-control.mjs](runs/restore-target-source-control.mjs)     | 上面那把尺子的负对照：HEAD 对不上 / bundle 坏 / 仓库内输出 / 孤儿父目录——逐条判红                                                                          |
+| `runs/*-control.mjs`                                                                 | 负对照：证明量具**认得出**也**认不得**                                                                                                                     |
 
 负对照不是形式主义。真实发生过一次：比例量具把 Prometheus 的返回形状认错了，
 C 臂真实的 43.6% 5xx 峰值被读成 **0**——**量具坏了，长得却像台子没炸**。
@@ -195,6 +204,48 @@ commit / 时间戳）。
 报告里必须同时给三个分母（可比队列 / 全部尝试 / 被排除轮次），中止的轮次按 FAIL 计入，
 不剔除。规则与结果见 [runs/prompt-v2-preregistration.md](runs/prompt-v2-preregistration.md)
 与 [runs/prompt-v2-results.md](runs/prompt-v2-results.md)。
+
+### 评测集的两个队列：v1（冻结）与 v2（预注册）
+
+2026-12-02 起，真实靶子这条线上有**两个队列**，它们是**两个分母**：
+
+| 队列 | 预注册时刻           | 轮次                      | 状态                                                                           | 总表                                                         |
+| ---- | -------------------- | ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| v1   | 2026-11              | R1 5 轮 + R2 5 轮         | **已冻结**，数字在简历包里                                                     | [runs/real-target-rounds.json](runs/real-target-rounds.json) |
+| v2   | 2026-12-02T03:16:23Z | R1 / R2 各 4 轮，交替执行 | 按 [runs/eval-set-preregistration.json](runs/eval-set-preregistration.json) 跑 | [runs/eval-set.json](runs/eval-set.json)                     |
+
+**为什么要分两个**：公司项目的源码与真实靶子的访问随时可能消失（挂载卷、凭据）。
+趁还在，先把评测集扩到 v2 队列——但**扩的是另一个分母**：v1 的 10 个独立样本与
+它的命中数字一个字不动（改它要走完校准 + 负对照 + 全量重打分 + 真值推进 +
+简历包同步 + 用户授权）。
+
+v2 的三条规矩（写在预注册里，事后不得改）：
+
+1. **先预注册再跑**：臂、轮数、顺序、分母口径全部在跑之前写死
+   （预注册文件里带 `amendments` 列表，修订必须留痕且与结果无关）。
+2. **intention-to-treat**：开跑过的轮次全进「开跑过」分母；作废轮、脏轮照进，
+   只是分开单列。独立样本是它的子集——五个证据面都实测过且无外来痕迹才算；
+   量不到的记 unknown，**unknown ≠ 干净**。
+3. **不许悄悄丢轮**：闸门核对「预注册之后开跑过的每一轮都在账上」，
+   漏一轮就判红（[runs/eval-set-check.mjs](runs/eval-set-check.mjs) 的 G3）。
+
+跑队列用 [runs/run-queue.mjs](runs/run-queue.mjs)（按预注册顺序逐轮调用
+`run-round.mjs`，中止的轮次照记，连续两轮中止才停）。汇总与核对用
+[runs/eval-set.mjs](runs/eval-set.mjs) 与 [runs/eval-set-check.mjs](runs/eval-set-check.mjs)，
+负对照见 [runs/eval-set-check-control.mjs](runs/eval-set-check-control.mjs)。
+
+**离线可跑**：公司访问没了以后，靶子源码与启动依赖靠 git bundle 离线快照复原
+（[runs/snapshot-target-source.mjs](runs/snapshot-target-source.mjs) /
+[runs/restore-target-source.mjs](runs/restore-target-source.mjs)，
+产物在仓库外，仓库里只放脚本）。评测集本身不依赖公司访问。
+
+**两个分母别混**：v1 的冻结分母来自仓库外的审计产物 +
+[runs/real-target-rounds.json](runs/real-target-rounds.json)。仓库内的
+[runs/independence-audit.json](runs/independence-audit.json) 是 **2026-11-30 的历史快照**
+（那时脚本还量不到日志面与源码面，16 轮全是 unknown），**不是当前口径**；
+当前审计产物写在仓库外的 lab-data 目录（它是公司真实靶子轮次的逐面实测，
+公开仓库只留总表）。跑 v2 的闸门要带上它：
+`--audit <仓库外>/lab-data/rounds/independence-audit.json`。
 
 ## 改动政策
 

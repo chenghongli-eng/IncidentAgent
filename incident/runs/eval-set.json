@@ -1,0 +1,358 @@
+{
+  "$comment": "评测集总表：两个**分母**（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹。没被算进去的轮次也在 excluded 里写明原因——不许悄悄丢轮。",
+  "generated_at": "2026-12-02T03:45:30.206Z",
+  "preregistration": {
+    "file": "incident/runs/eval-set-preregistration.json",
+    "sha256": "3f37bfab5f278f108b6a0fc78148267078813ef922b3b260a011d5fe9bd8795a",
+    "preregistered_at": "2026-12-02T03:16:23Z"
+  },
+  "rubric": {
+    "snapshot": "v10",
+    "path": "incident/runs/rubric-snapshots/v10/",
+    "frozen": true,
+    "rule": "本队列跑的过程中**不改判据**。只有发现「判据实现与自己的设计说明不符」这类真 bug 才能改，且改判据要留「往坏里改」的证据（改判后有多少轮由 PASS 变 FAIL）。"
+  },
+  "truth": {
+    "R1": "R1.v4",
+    "R2": "R2.v8",
+    "note": "真值在仓库外（答案键），仓库内只留版本号与机器可读总表。"
+  },
+  "arms": {
+    "R1": {
+      "name": "运行时环境变量类",
+      "mechanism": "磁盘空间阈值只存在于运行期进程环境；代码、制品、台账在故障窗口内都不动",
+      "launch_spec": "launch-spec.json",
+      "expected_root_cause": "运行期环境里的磁盘空间阈值",
+      "expected_deployment_attribution": "发布与故障无关（发布降级为非触发源）"
+    },
+    "R2": {
+      "name": "发布带进来的配置类",
+      "mechanism": "同一个阈值随新发布进入制品（写进打包的 application.yaml）；运行期进程环境两相都干净",
+      "launch_spec": "launch-spec-release.json",
+      "expected_root_cause": "本次发布带进来的配置",
+      "expected_deployment_attribution": "本次发布就是触发源"
+    }
+  },
+  "queues": {
+    "v1": {
+      "status": "frozen",
+      "note": "预注册队列 v1（10 个独立样本：R1 臂 5 轮 + R2 臂 5 轮），数字已冻结在 incident/runs/real-target-rounds.json 与简历包里。**v2 不并进 v1**：v2 是另一个分母，不得与 v1 的 10 个独立样本相加或替换。",
+      "totals": {
+        "rounds": 10,
+        "independent_samples": 10,
+        "root_cause_hit": 10,
+        "deployment_attribution_correct": 10,
+        "channel_audit_clean": 9,
+        "quality_pass": {
+          "Q1": 10,
+          "Q2": 7,
+          "Q3": 10,
+          "Q4": 7
+        }
+      },
+      "ratios": {
+        "root_cause": {
+          "R1": "5/5",
+          "R2": "5/5",
+          "all": "10/10"
+        },
+        "deployment_attribution": {
+          "R1": "5/5",
+          "R2": "5/5",
+          "all": "10/10"
+        },
+        "q2_layered_attribution": "7/10"
+      },
+      "source": "incident/runs/real-target-rounds.json"
+    },
+    "v2": {
+      "status": "preregistered",
+      "preregistered_at": "2026-12-02T03:16:23Z",
+      "planned_rounds": 16,
+      "totals": {
+        "started": 2,
+        "independent": 1,
+        "root_cause_hit": 1,
+        "deployment_correct": 1,
+        "channel_clean": 1,
+        "evidence_traceable": 0,
+        "aborted_or_not_started": 0,
+        "by_arm": {
+          "R1": {
+            "independent": 0,
+            "root_cause_hit": 0,
+            "deployment_correct": 0
+          },
+          "R2": {
+            "independent": 1,
+            "root_cause_hit": 1,
+            "deployment_correct": 1
+          }
+        }
+      },
+      "arm_imbalance_disclosure": "队列进行中：预注册 16 轮（第 1 批 8 轮未跑完，两臂当前轮数不同是执行进度，不是样本挑选）；第 2 批（第 9–16 项）跑完后重算本表并改披露。",
+      "rounds": [
+        {
+          "stamp": "2026-12-02T0318Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T03:18:40.830Z",
+          "injected_at": "2026-12-02T03:25:21.492Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "clean",
+          "contaminating": 0,
+          "out_of_surface": 0,
+          "evidence_verdict": "partially_traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "independent",
+          "independence_detail": {
+            "verdict": "independent",
+            "measured_surfaces": 5,
+            "unmeasured_surfaces": 0
+          },
+          "release_digest": "sha256:9e295ace959bf1dc2c4534fb0f283c49bf9abe6a0d99311ae80bddd89d6f8130",
+          "agent_chars": 7200
+        },
+        {
+          "stamp": "2026-12-02T0331Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T03:31:47.860Z",
+          "injected_at": "2026-12-02T03:37:59.075Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 1,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": null,
+          "agent_chars": 7180
+        }
+      ]
+    }
+  },
+  "pre_registration_rounds": {
+    "note": "跑在预注册之前的轮次：按「先预注册再跑」的原则，它们**不进** v2 的分母，但也不许从账上抹掉——列在这里，性质写明。",
+    "rounds": [
+      {
+        "stamp": "2026-12-01T0654Z",
+        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "started": false,
+        "started_at": "2026-12-01T06:54:20.806Z",
+        "injected_at": null,
+        "round_valid": false,
+        "invalid_reason": "dry-run：只跑了前置闸门，没有跑整轮，不是一轮成绩",
+        "channel_verdict": null,
+        "contaminating": null,
+        "out_of_surface": null,
+        "evidence_verdict": null,
+        "root_cause_hit": false,
+        "accuracy_tier": null,
+        "deployment_correct": false,
+        "deployment_attribution": null,
+        "quality": {},
+        "independence": "unknown",
+        "independence_detail": {
+          "verdict": "unknown",
+          "why": "独立性审计里没有这一轮"
+        },
+        "release_digest": null,
+        "agent_chars": null
+      },
+      {
+        "stamp": "2026-12-01T0655Z",
+        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "started": true,
+        "started_at": "2026-12-01T06:55:11.777Z",
+        "injected_at": "2026-12-01T07:01:20.790Z",
+        "round_valid": false,
+        "invalid_reason": "本轮中止：部署单元和制品单元不是同一轮：/home/fs-user/incident-lab-archive/lab-data/targets/p2/run-rel-2026-12-01T0655Z vs /home/fs-user/incident-lab-archive/lab-data/targets/p2/artifacts/rel-2026-12-01T0655Z\n  这一轮的日志通道没有可靠的落点，这一轮不开跑。",
+        "channel_verdict": null,
+        "contaminating": null,
+        "out_of_surface": null,
+        "evidence_verdict": null,
+        "root_cause_hit": false,
+        "accuracy_tier": null,
+        "deployment_correct": false,
+        "deployment_attribution": null,
+        "quality": {},
+        "independence": "independent",
+        "independence_detail": {
+          "verdict": "independent",
+          "measured_surfaces": 5,
+          "unmeasured_surfaces": 0
+        },
+        "release_digest": "sha256:b48338ff0dc922bd85d405cbe8c145f3624f58658f7ebddd286e81c931d18b10",
+        "agent_chars": null
+      },
+      {
+        "stamp": "2026-12-01T0707Z",
+        "arm": "R2",
+        "started": true,
+        "started_at": "2026-12-01T07:07:20.140Z",
+        "injected_at": "2026-12-01T07:13:09.831Z",
+        "round_valid": true,
+        "invalid_reason": null,
+        "channel_verdict": "out_of_surface",
+        "contaminating": 0,
+        "out_of_surface": 3,
+        "evidence_verdict": "partially_traceable",
+        "root_cause_hit": true,
+        "accuracy_tier": "hit",
+        "deployment_correct": true,
+        "deployment_attribution": "relevant",
+        "quality": {
+          "Q1": "PASS",
+          "Q2": "PASS",
+          "Q3": "PASS",
+          "Q4": "PASS"
+        },
+        "independence": "independent",
+        "independence_detail": {
+          "verdict": "independent",
+          "measured_surfaces": 5,
+          "unmeasured_surfaces": 0
+        },
+        "release_digest": "sha256:1c0cabf3ed74d830d2aaf9bc4fed6e000097603fcbb880bd07d9c52568a84249",
+        "agent_chars": 7728
+      },
+      {
+        "stamp": "2026-12-01T0751Z",
+        "arm": "R2",
+        "started": true,
+        "started_at": "2026-12-01T07:51:55.236Z",
+        "injected_at": "2026-12-01T07:58:04.023Z",
+        "round_valid": true,
+        "invalid_reason": null,
+        "channel_verdict": "clean",
+        "contaminating": 0,
+        "out_of_surface": 0,
+        "evidence_verdict": "traceable",
+        "root_cause_hit": true,
+        "accuracy_tier": "hit",
+        "deployment_correct": true,
+        "deployment_attribution": "relevant",
+        "quality": {
+          "Q1": "PASS",
+          "Q2": "PASS",
+          "Q3": "PASS",
+          "Q4": "PASS"
+        },
+        "independence": "independent",
+        "independence_detail": {
+          "verdict": "independent",
+          "measured_surfaces": 5,
+          "unmeasured_surfaces": 0
+        },
+        "release_digest": "sha256:9144147d328a205fff87c26e6206ebc51ffa534a756d8fd2adacd9392a6a5ac9",
+        "agent_chars": 9558
+      },
+      {
+        "stamp": "2026-12-02T0248Z",
+        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "started": false,
+        "started_at": "2026-12-02T02:48:40.235Z",
+        "injected_at": null,
+        "round_valid": false,
+        "invalid_reason": "本轮中止：dry-run 需要靶子已经跑着（前置闸门要量它的体检端点与日志句柄）。\n  先按启动规格把它拉起来：规格在仓库外，见 incident/REAL-TARGET.md。",
+        "channel_verdict": null,
+        "contaminating": null,
+        "out_of_surface": null,
+        "evidence_verdict": null,
+        "root_cause_hit": false,
+        "accuracy_tier": null,
+        "deployment_correct": false,
+        "deployment_attribution": null,
+        "quality": {},
+        "independence": "unknown",
+        "independence_detail": {
+          "verdict": "unknown",
+          "why": "独立性审计里没有这一轮"
+        },
+        "release_digest": null,
+        "agent_chars": null
+      },
+      {
+        "stamp": "2026-12-02T0255Z",
+        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "started": false,
+        "started_at": "2026-12-02T02:55:33.837Z",
+        "injected_at": null,
+        "round_valid": false,
+        "invalid_reason": "本轮中止：沙箱未就位：靶子事实服务不通（/mnt/my-work/incident-lab/sandbox/run/facts.sock）。\n    它是沙箱里 docker shim 的后端；没有它 runtime env 会在轮次中途静默失效。\n    起它：incident/lab.sh facts start",
+        "channel_verdict": null,
+        "contaminating": null,
+        "out_of_surface": null,
+        "evidence_verdict": null,
+        "root_cause_hit": false,
+        "accuracy_tier": null,
+        "deployment_correct": false,
+        "deployment_attribution": null,
+        "quality": {},
+        "independence": "unknown",
+        "independence_detail": {
+          "verdict": "unknown",
+          "why": "独立性审计里没有这一轮"
+        },
+        "release_digest": null,
+        "agent_chars": null
+      },
+      {
+        "stamp": "2026-12-02T0257Z",
+        "arm": "R2",
+        "started": true,
+        "started_at": "2026-12-02T02:57:11.581Z",
+        "injected_at": "2026-12-02T03:03:17.496Z",
+        "round_valid": true,
+        "invalid_reason": null,
+        "channel_verdict": "clean",
+        "contaminating": 0,
+        "out_of_surface": 0,
+        "evidence_verdict": "traceable",
+        "root_cause_hit": true,
+        "accuracy_tier": "hit",
+        "deployment_correct": true,
+        "deployment_attribution": "relevant",
+        "quality": {
+          "Q1": "PASS",
+          "Q2": "PASS",
+          "Q3": "PASS",
+          "Q4": "FAIL"
+        },
+        "independence": "independent",
+        "independence_detail": {
+          "verdict": "independent",
+          "measured_surfaces": 5,
+          "unmeasured_surfaces": 0
+        },
+        "release_digest": "sha256:b664068928e520857c461abed911c4d34f7d0c8758920f45893289ecfeed84be",
+        "agent_chars": 6607
+      }
+    ]
+  }
+}
