@@ -212,7 +212,7 @@ commit / 时间戳）。
 | 队列 | 预注册时刻           | 轮次                      | 状态                                                                           | 总表                                                         |
 | ---- | -------------------- | ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | v1   | 2026-11              | R1 5 轮 + R2 5 轮         | **已冻结**，数字在简历包里                                                     | [runs/real-target-rounds.json](runs/real-target-rounds.json) |
-| v2   | 2026-12-02T03:16:23Z | R1 / R2 各 4 轮，交替执行 | 按 [runs/eval-set-preregistration.json](runs/eval-set-preregistration.json) 跑 | [runs/eval-set.json](runs/eval-set.json)                     |
+| v2   | 2026-12-02T03:16:23Z | R1 / R2 各 8 轮，交替执行 | 按 [runs/eval-set-preregistration.json](runs/eval-set-preregistration.json) 跑 | [runs/eval-set.json](runs/eval-set.json)                     |
 
 **为什么要分两个**：公司项目的源码与真实靶子的访问随时可能消失（挂载卷、凭据）。
 趁还在，先把评测集扩到 v2 队列——但**扩的是另一个分母**：v1 的 10 个独立样本与
