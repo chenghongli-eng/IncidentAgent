@@ -92,6 +92,16 @@ R2 那轮原先还被**判据假阳性**判成 `unclear`，该假阳性今天已
    （R2 臂的 `start-ci-artifact-release.sh` 早就有了同样的兜底）。
    两条路径都单测过：挂载还在时走原路径，挂载没了时走归档副本（能提取到密钥，
    字节数已验，**内容不打印**）。
+5. **provider 额度用尽打断了 v2 队列**（2026-12-02T06:22Z / 06:40Z 两轮）：
+   MiniMax Token Plan 达到用量上限（429），第 10 轮拿不到 Agent 输出、
+   第 11 轮在前置闸门 P12 上中止，队列按「连续两轮中止即停」停下，
+   **预注册的第 12–16 轮未跑**。这不是 Agent 的问题，闸门也不记它头上。
+   额度恢复后用同一条命令接着跑（从第 11 轮开始，两臂仍各 8 轮）：
+   `node incident/runs/run-queue.mjs --target ~/incident-lab-archive/targets/p2-real.json
+   --launch-spec-dir ~/incident-lab-archive/lab-data/targets/p2 --from-index 10 --to-index 15`。
+   额度是否恢复可以用一个**极小的**请求探（`max_tokens: 4`，只回状态码与错误类型，
+   不打印密钥）——不要用整轮规模的探针去试，那是 P12 的做法，一轮就是十万级 token。
+   探针在仓库外：`~/incident-lab-archive/lab-data/tools/quota-probe.mjs`（`node quota-probe.mjs [provider名]`）。
 
 ## 二、冻结清单（不要再动）
 
