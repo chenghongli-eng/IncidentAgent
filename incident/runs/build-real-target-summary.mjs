@@ -17,15 +17,25 @@
  * 这份总表**只放计数与判定**，不放报告正文、不放靶子标识、不放任何公司信息
  * （仓库里的真实项目一律用代号指代）。
  *
+ * 表里除了 v1 自己的数字，还带一块 `second_ledger`：那是 2026-12-02 预注册的
+ * 新队列（v2），由 `incident/runs/eval-set.json` 折出来。两本账并列、各带各的
+ * 分母，**不得相加、不得互相替代**——折法只有 `eval-set-ledger.mjs` 一处，
+ * 闸门 `eval-set-check.mjs` 的 G15 拿同一份折法对账。
+ *
  * 用法：
  *   node incident/runs/build-real-target-summary.mjs \
  *     --rounds  <仓库外 lab-data/rounds 目录> \
  *     --truth   <仓库外 real-ground-truth 目录> \
  *     --audit   <仓库外 independence-audit.json> \
+ *     [--eval-set incident/runs/eval-set.json] \
  *     [--out    incident/runs/real-target-rounds.json]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import {
+  buildSecondLedgerBlock,
+  V1_SUMMARY_COMMENT,
+} from './eval-set-ledger.mjs';
 
 function arg(flag, fallback) {
   const i = process.argv.indexOf(flag);
@@ -40,6 +50,9 @@ const TRUTH = resolve(arg('--truth', ''));
 const AUDIT = resolve(arg('--audit', ''));
 const OUT = resolve(
   arg('--out', join(process.cwd(), 'incident/runs/real-target-rounds.json')),
+);
+const EVAL_SET = resolve(
+  arg('--eval-set', join(process.cwd(), 'incident/runs/eval-set.json')),
 );
 if (!ROUNDS || !TRUTH || !AUDIT) {
   console.error(
@@ -166,11 +179,7 @@ const ratios = {
 };
 
 const doc = {
-  $comment:
-    '真实靶子轮次的机器可读总表：只放计数与判定，不放报告正文、不放靶子标识。' +
-    '分母只算独立性审计判为 independent 的轮次（contaminated 与 unknown 都不算数）。' +
-    '由 `incident/runs/build-real-target-summary.mjs` 从仓库外的产物生成，' +
-    '简历包里的数字由 `validate-resume-package.mjs` 的 C6 与本表对账。',
+  $comment: V1_SUMMARY_COMMENT,
   generated_at: new Date().toISOString(),
   source: {
     rounds: '仓库外 lab-data/rounds 的 score-*.json 与 round-manifest-*.json',
@@ -184,6 +193,9 @@ const doc = {
   totals,
   ratios,
   per_arm: byArm,
+  second_ledger: buildSecondLedgerBlock(
+    JSON.parse(readFileSync(EVAL_SET, 'utf8')),
+  ),
   agent_duration_s: {
     min: durations[0] ?? null,
     median: median ?? null,
@@ -201,5 +213,10 @@ console.log(
     `独立样本 ${totals.independent_samples}｜根因命中 ${ratios.root_cause.all}` +
     `｜发布归因 ${ratios.deployment_attribution.all}` +
     `｜通道干净 ${totals.channel_audit_clean}/${totals.rounds}` +
-    `｜Q1 ${totals.quality_pass.Q1} Q2 ${totals.quality_pass.Q2} Q3 ${totals.quality_pass.Q3} Q4 ${totals.quality_pass.Q4}`,
+    `｜Q1 ${totals.quality_pass.Q1} Q2 ${totals.quality_pass.Q2} Q3 ${totals.quality_pass.Q3} Q4 ${totals.quality_pass.Q4}\n` +
+    `第二本账 ${doc.second_ledger.ledger}：开跑 ${doc.second_ledger.started}` +
+    `｜独立样本 ${doc.second_ledger.independent_samples}` +
+    `｜可用样本 ${doc.second_ledger.usable_samples}` +
+    `｜根因命中 ${doc.second_ledger.root_cause_hit}` +
+    `｜发布归因 ${doc.second_ledger.deployment_attribution}（与 v1 并列，不得相加）`,
 );

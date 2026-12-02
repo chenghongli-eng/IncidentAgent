@@ -7,7 +7,9 @@
  *   · 每一轮的身份是不是真的来自 manifest（不许手填数字）；
  *   · 汇总是不是由逐轮记录算出来的（不许直接写总数）；
  *   · 冻结的 v1 队列有没有被顺手改掉；
- *   · 两臂的轮数是不是一样（不一样必须写明为什么）。
+ *   · 两臂的轮数是不是一样（不一样必须写明为什么）；
+ *   · v1 总表里并列的第二本账（v2 队列）是不是与总表折出来的一致、
+ *     它的三个分母是不是自洽。
  *
  * 原则：**查不到就报错，不许静默跳过**。总表缺字段、审计缺轮次、
  * 产物对不上——任何一条都判红。
@@ -18,6 +20,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { buildSecondLedgerBlock } from './eval-set-ledger.mjs';
 
 function arg(flag, fallback) {
   const i = process.argv.indexOf(flag);
@@ -296,6 +299,60 @@ check(
     : declaredHits !== hitsUsable
       ? `总表命中 ${declaredHits} / 有效轮次命中 ${hitsUsable}（宽松口径是 ${looseHits}）`
       : `无效 ${invalidRows.length} 轮各有原因，命中 ${hitsUsable} 只算在有效轮次上`,
+);
+
+// ── G15 两本账并列：v1 总表里的第二本账必须与总表折出来的一致 ──────────────
+/**
+ * v1（已冻结）与 v2（预注册的新队列）是两个分母，并列写在同一张表里。
+ * 折法只有 `eval-set-ledger.mjs` 一处，这里用同一份折法对账：v1 表里的
+ * 第二本账块只要和总表对不上就判红——省得有人手抄一份数字进去。
+ */
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).sort();
+  const kb = Object.keys(b).sort();
+  if (ka.length !== kb.length || ka.some((k, i) => k !== kb[i])) return false;
+  return ka.every((k) => deepEqual(a[k], b[k]));
+}
+let expectedSecond = null;
+try {
+  expectedSecond = buildSecondLedgerBlock(evalSet);
+} catch (e) {
+  expectedSecond = null;
+  console.log(`  ! 第二本账折不出来：${e.message}`);
+}
+const actualSecond = v1.second_ledger ?? null;
+check(
+  'G15 v1 总表里的第二本账与评测集总表折出来的一致',
+  !!expectedSecond && deepEqual(actualSecond, expectedSecond),
+  expectedSecond
+    ? actualSecond
+      ? deepEqual(actualSecond, expectedSecond)
+        ? `可用样本 ${actualSecond.usable_samples}｜根因命中 ${actualSecond.root_cause_hit}`
+        : '两本账的数字对不上'
+      : 'v1 总表里没有 second_ledger 块'
+    : '折不出第二本账',
+);
+
+// ── G16 第二本账的三个分母必须自洽 ────────────────────────────────────────
+const second = actualSecond;
+const denomOk =
+  !!second &&
+  typeof second.usable_samples === 'number' &&
+  second.usable_samples <= second.independent_samples &&
+  second.independent_samples <= second.started &&
+  String(second.root_cause_hit ?? '').endsWith(`/${second.usable_samples}`) &&
+  String(second.deployment_attribution ?? '').endsWith(
+    `/${second.usable_samples}`,
+  );
+check(
+  'G16 第二本账的分母自洽（开跑 ≥ 独立 ≥ 可用，命中都除以可用样本）',
+  denomOk,
+  second
+    ? `开跑 ${second.started}｜独立 ${second.independent_samples}｜可用 ${second.usable_samples}｜根因 ${second.root_cause_hit}｜发布 ${second.deployment_attribution}`
+    : 'v1 总表里没有 second_ledger 块',
 );
 
 const failed = results.filter((r) => !r.ok);

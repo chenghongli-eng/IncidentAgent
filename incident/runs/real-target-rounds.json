@@ -1,5 +1,5 @@
 {
-  "$comment": "真实靶子轮次的机器可读总表：只放计数与判定，不放报告正文、不放靶子标识。分母只算独立性审计判为 independent 的轮次（contaminated 与 unknown 都不算数）。由 `incident/runs/build-real-target-summary.mjs` 从仓库外的产物生成，简历包里的数字由 `validate-resume-package.mjs` 的 C6 与本表对账。",
+  "$comment": "真实靶子轮次的机器可读总表：只放计数与判定，不放报告正文、不放靶子标识。分母只算独立性审计判为 independent 的轮次（contaminated 与 unknown 都不算数）。由 `incident/runs/build-real-target-summary.mjs` 从仓库外的产物生成，简历包里的数字由 `validate-resume-package.mjs` 的 C6 与本表对账。`second_ledger` 是第二本账（v2 队列）的引用块，折法见 `eval-set-ledger.mjs`，由 `eval-set-check.mjs` 的 G15 对账——两本账并列，不得相加。",
   "generated_at": "2026-12-01T03:24:42.983Z",
   "source": {
     "rounds": "仓库外 lab-data/rounds 的 score-*.json 与 round-manifest-*.json",
@@ -47,6 +47,40 @@
       "root_cause_hit": 5,
       "deployment_attribution_correct": 5
     }
+  },
+  "second_ledger": {
+    "ledger": "v2",
+    "status": "preregistered",
+    "preregistered_at": "2026-12-02T03:16:23Z",
+    "planned_rounds": 16,
+    "started": 16,
+    "independent_samples": 16,
+    "usable_samples": 12,
+    "root_cause_hit": "10/12",
+    "deployment_attribution": "12/12",
+    "quality_pass": {
+      "Q1": 12,
+      "Q2": 12,
+      "Q3": 12,
+      "Q4": 10
+    },
+    "by_arm": {
+      "R1": {
+        "independent": 8,
+        "usable": 6,
+        "root_cause_hit": 4,
+        "deployment_correct": 6
+      },
+      "R2": {
+        "independent": 8,
+        "usable": 6,
+        "root_cause_hit": 6,
+        "deployment_correct": 6
+      }
+    },
+    "invalid_or_contaminated": 4,
+    "source": "incident/runs/eval-set.json",
+    "note": "第二本账：2026-12-02 预注册的新队列（N=16），数字由 incident/runs/eval-set.json 的 queues.v2 折出。与本表的 v1（10 个独立样本）是两个分母——不得相加、不得互相替代。命中只算在可用样本上；被污染或中止的轮次命中不是命中。"
   },
   "agent_duration_s": {
     "min": 111,

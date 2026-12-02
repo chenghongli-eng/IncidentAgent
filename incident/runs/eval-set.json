@@ -37,6 +37,7 @@
     "v1": {
       "status": "frozen",
       "note": "预注册队列 v1（10 个独立样本：R1 臂 5 轮 + R2 臂 5 轮），数字已冻结在 incident/runs/real-target-rounds.json 与简历包里。**v2 不并进 v1**：v2 是另一个分母，不得与 v1 的 10 个独立样本相加或替换。",
+      "second_ledger": "incident/runs/eval-set.json#queues.v2（同一文件里的第二个队列；v1 总表里也带一份折好的引用块，见 real-target-rounds.json 的 second_ledger）",
       "totals": {
         "rounds": 10,
         "independent_samples": 10,

@@ -68,7 +68,7 @@ function check(name, condition, detail = '') {
   }
 }
 
-function runGate(evalSetPath, extra = []) {
+function runGate(evalSetPath, extra = [], v1Path = V1) {
   const res = spawnSync(
     process.execPath,
     [
@@ -82,7 +82,7 @@ function runGate(evalSetPath, extra = []) {
       '--prereg',
       PREREG,
       '--v1-summary',
-      V1,
+      v1Path,
       ...extra,
     ],
     { encoding: 'utf8', cwd: here },
@@ -91,10 +91,20 @@ function runGate(evalSetPath, extra = []) {
 }
 
 const base = JSON.parse(readFileSync(EVAL_SET, 'utf8'));
+const baseV1 = JSON.parse(readFileSync(V1, 'utf8'));
 
 /** 写一份改过的总表到临时目录。 */
 function variant(name, mutate) {
   const copy = JSON.parse(JSON.stringify(base));
+  mutate(copy);
+  const p = join(SCRATCH, `${name}.json`);
+  writeFileSync(p, JSON.stringify(copy, null, 2));
+  return p;
+}
+
+/** 写一份改过的 v1 冻结总表到临时目录。 */
+function v1Variant(name, mutate) {
+  const copy = JSON.parse(JSON.stringify(baseV1));
   mutate(copy);
   const p = join(SCRATCH, `${name}.json`);
   writeFileSync(p, JSON.stringify(copy, null, 2));
@@ -284,6 +294,38 @@ console.log('② 负对照');
   );
 }
 
+{
+  // ②-l 第二本账被手抄错（v1 表里的数字与总表对不上）
+  // 这条量的是 G15：v1 表里的第二本账块必须与评测集总表折出来的一致，
+  // 手抄的数一律拦下。
+  const p = v1Variant('v1-second-ledger-tampered', (c) => {
+    if (c.second_ledger) c.second_ledger.usable_samples = 13;
+  });
+  const r = runGate(EVAL_SET, [], p);
+  check(
+    '第二本账被手抄错 → 判红且报 G15',
+    r.code !== 0 && r.out.includes('G15'),
+    r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
+{
+  // ②-m 第二本账的分母不自洽（命中的分母不等于可用样本）
+  // 这条量的是 G16：分母层层收紧是硬约束，写成「除以开跑数」也不行。
+  const p = v1Variant('v1-second-ledger-denominator', (c) => {
+    if (c.second_ledger) {
+      c.second_ledger.root_cause_hit = `${c.second_ledger.root_cause_hit.split('/')[0]}/${c.second_ledger.started}`;
+      c.second_ledger.deployment_attribution = `${c.second_ledger.deployment_attribution.split('/')[0]}/${c.second_ledger.started}`;
+    }
+  });
+  const r = runGate(EVAL_SET, [], p);
+  check(
+    '第二本账分母不自洽 → 判红且报 G16',
+    r.code !== 0 && r.out.includes('G16'),
+    r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
 // ── ③ 近似正对照：只改表述，不改事实 ─────────────────────────────────────
 console.log('③ 近似正对照（只改表述 → 仍判绿）');
 {
@@ -294,6 +336,21 @@ console.log('③ 近似正对照（只改表述 → 仍判绿）');
   const r = runGate(p);
   check(
     '只改顺序与时间戳 → 仍判绿',
+    r.code === 0,
+    r.out.split('\n').slice(-3).join(' / '),
+  );
+}
+
+{
+  // ③-b v1 冻结表只改时间戳（第二本账块一个字不动）→ 仍判绿
+  // 这条是 G15/G16 的近似正例：证明它们量的是「第二本账块的内容」，
+  // 不是「这张表有没有被碰过」。
+  const p = v1Variant('v1-timestamp-only', (c) => {
+    c.generated_at = '2020-01-01T00:00:00.000Z';
+  });
+  const r = runGate(EVAL_SET, [], p);
+  check(
+    'v1 表只改时间戳 → 仍判绿',
     r.code === 0,
     r.out.split('\n').slice(-3).join(' / '),
   );
