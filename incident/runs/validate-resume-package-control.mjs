@@ -576,6 +576,30 @@ try {
       `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
     );
   }
+
+  // N20 把两本账的数字相加成一个「合计成绩」→ C6 必须报错
+  //
+  // 这条量的是「两本账会不会被读成一个更大的成绩」：v1 的 10 个独立样本与
+  // v2 的 16 轮队列是**两个分母**，相加出来的数在任何一把检查里都不该合法。
+  // 数字**从总表里算**，不写死——写死的相加数下一次改口径就过期。
+  {
+    const mergedRoot =
+      Number(TABLE.totals.root_cause_hit) + Number(V2.root_cause_hit);
+    const mergedDenom =
+      Number(TABLE.totals.independent_samples) + Number(V2.usable);
+    const dir = makeSyntheticPackage((files) => {
+      withV2(files);
+      files['paste-ready-审计区.md'] +=
+        `\n两本账合计：根因命中 ${mergedRoot}/${mergedDenom}。\n`;
+    });
+    dirs.push(dir);
+    const r = runValidator(dir);
+    check(
+      `N20 两本账相加（根因命中 ${mergedRoot}/${mergedDenom}）→ exit 1，且 C6 必须报错`,
+      r.code === 1 && r.failedNames.some((n) => n.startsWith('C6')),
+      `exit=${r.code} 失败：${r.failedNames.join('；') || '（无）'}`,
+    );
+  }
 } finally {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 }
