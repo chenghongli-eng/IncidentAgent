@@ -289,9 +289,8 @@ try {
   const Q2_RATIO = TABLE.ratios.q2_layered_attribution;
   // v2 队列的口径同样**从总表里读**，不写死：写死的数字下一次改判据就会过期，
   // 而过期的合成基线会让所有负对照变成空转。
-  const V2 = JSON.parse(
-    readFileSync(join(here, 'eval-set.json'), 'utf8'),
-  ).queues.v2.totals;
+  const V2 = JSON.parse(readFileSync(join(here, 'eval-set.json'), 'utf8'))
+    .queues.v2.totals;
   const SYN_FULL = `**样本独立性审计（合成对照件）** 用合成靶子跑批：两臂合计 10 个独立样本、根因命中 10/10、发布归因 10/10、分层归因 ${Q2_RATIO}（口径：按不同层级角色计）；另有 10 次越界读取与 5 处数字问题待披露。`;
   const SYN_COMPACT = `**样本独立性（合成对照件）**：两臂合计 10 个独立样本、根因命中 10/10、发布归因 10/10、分层归因 ${Q2_RATIO}，其余问题另计。`;
 
@@ -525,9 +524,7 @@ try {
   {
     const dir = makeSyntheticPackage((files) => {
       withV2(files);
-      files['paste-ready-审计区.md'] = files[
-        'paste-ready-审计区.md'
-      ].replace(
+      files['paste-ready-审计区.md'] = files['paste-ready-审计区.md'].replace(
         `根因命中 ${V2.root_cause_hit}/${V2.usable}`,
         `根因命中 ${Number(V2.root_cause_hit) + 1}/${V2.usable}`,
       );
@@ -548,9 +545,10 @@ try {
   {
     const dir = makeSyntheticPackage((files) => {
       withV2(files);
-      files['paste-ready-审计区.md'] = files[
-        'paste-ready-审计区.md'
-      ].replace('评测集 v2（', '（');
+      files['paste-ready-审计区.md'] = files['paste-ready-审计区.md'].replace(
+        '评测集 v2（',
+        '（',
+      );
     });
     dirs.push(dir);
     const r = runValidator(dir);
@@ -565,9 +563,10 @@ try {
   {
     const dir = makeSyntheticPackage((files) => {
       withV2(files);
-      files['paste-ready-审计区.md'] = files[
-        'paste-ready-审计区.md'
-      ].replace(`${V2.usable} 个可用样本；`, '');
+      files['paste-ready-审计区.md'] = files['paste-ready-审计区.md'].replace(
+        `${V2.usable} 个可用样本；`,
+        '',
+      );
     });
     dirs.push(dir);
     const r = runValidator(dir);

@@ -320,10 +320,7 @@ if (!summary) {
    */
   const v2Root = v2 ? `${v2.root_cause_hit}/${v2.usable}` : null;
   const v2Dep = v2 ? `${v2.deployment_correct}/${v2.usable}` : null;
-  const allowedRoot = new Set([
-    ...knownRootCause,
-    ...(v2Root ? [v2Root] : []),
-  ]);
+  const allowedRoot = new Set([...knownRootCause, ...(v2Root ? [v2Root] : [])]);
   const allowedAttribution = new Set([
     ...knownAttribution,
     ...(v2Dep ? [v2Dep] : []),
@@ -384,7 +381,8 @@ if (!summary) {
    */
   const q2Expected = (denom) => {
     const d = Number(denom);
-    if (d === Number(totals.rounds)) return String(ratios.q2_layered_attribution);
+    if (d === Number(totals.rounds))
+      return String(ratios.q2_layered_attribution);
     if (v2 && d === Number(v2.usable)) {
       return `${v2.quality_pass?.Q2}/${v2.usable}`;
     }
@@ -398,9 +396,7 @@ if (!summary) {
         .map((m) => m.raw),
     ),
   ];
-  const q2Bad = q2Seen.filter(
-    (r) => r !== q2Expected(r.split('/')[1]),
-  );
+  const q2Bad = q2Seen.filter((r) => r !== q2Expected(r.split('/')[1]));
   check(
     'C6 简历包写的分层归因命中数与仓库总表一致（按分母取期望值）',
     q2Bad.length === 0 && q2Seen.length > 0,
@@ -502,8 +498,8 @@ if (!v2) {
   ];
   const startedSeen = [
     ...new Set(
-      [...pkgTextAll.matchAll(/(\d+)\s*轮开跑|开跑\s*(\d+)\s*轮/g)].map((m) =>
-        +(m[1] ?? m[2]),
+      [...pkgTextAll.matchAll(/(\d+)\s*轮开跑|开跑\s*(\d+)\s*轮/g)].map(
+        (m) => +(m[1] ?? m[2]),
       ),
     ),
   ];
@@ -535,7 +531,10 @@ if (!v2) {
   const rootBad = v2RootSeen.filter((n) => n !== Number(v2.root_cause_hit));
   const depBad = v2DepSeen.filter((n) => n !== Number(v2.deployment_correct));
   const hasV2Numbers =
-    usableSeen.length + startedSeen.length + v2RootSeen.length + v2DepSeen.length >
+    usableSeen.length +
+      startedSeen.length +
+      v2RootSeen.length +
+      v2DepSeen.length >
     0;
   const markerPresent = pkgTextAll.includes(V2_MARK);
 
@@ -547,9 +546,9 @@ if (!v2) {
       depBad.length === 0,
     hasV2Numbers
       ? `总表：开跑 ${v2.started}、独立 ${v2.independent}、可用 ${v2.usable}、根因 ${v2.root_cause_hit}、发布 ${v2.deployment_correct}` +
-        (usableBad.length + startedBad.length + rootBad.length + depBad.length
-          ? `；包内对不上：可用 ${JSON.stringify(usableBad)}、开跑 ${JSON.stringify(startedBad)}、根因 ${JSON.stringify(rootBad)}、发布 ${JSON.stringify(depBad)}`
-          : '')
+          (usableBad.length + startedBad.length + rootBad.length + depBad.length
+            ? `；包内对不上：可用 ${JSON.stringify(usableBad)}、开跑 ${JSON.stringify(startedBad)}、根因 ${JSON.stringify(rootBad)}、发布 ${JSON.stringify(depBad)}`
+            : '')
       : '包内未出现 v2 数字（不校验）',
   );
 
