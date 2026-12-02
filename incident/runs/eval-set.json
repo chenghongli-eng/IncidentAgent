@@ -79,6 +79,12 @@
         "evidence_traceable": 10,
         "invalid_or_contaminated": 4,
         "aborted_or_not_started": 1,
+        "quality_pass": {
+          "Q1": 12,
+          "Q2": 12,
+          "Q3": 12,
+          "Q4": 10
+        },
         "by_arm": {
           "R1": {
             "independent": 8,

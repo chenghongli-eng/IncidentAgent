@@ -225,6 +225,17 @@ function tally(rows) {
       .length,
     invalid_or_contaminated: started.filter((r) => !r.round_valid).length,
     aborted_or_not_started: rows.length - started.length,
+    /**
+     * 四条质量判据各命中多少轮（分母同样是**可用样本**）。
+     * 和 v1 总表的 `quality` 字段同源——v1 的「分层归因 7/10」就是 Q2 的
+     * PASS 数除以轮数，所以两边的数字可以直接比。
+     */
+    quality_pass: Object.fromEntries(
+      ['Q1', 'Q2', 'Q3', 'Q4'].map((q) => [
+        q,
+        usable.filter((r) => r.quality?.[q] === 'PASS').length,
+      ]),
+    ),
     by_arm: Object.fromEntries(
       armNames.map((arm) => {
         const sub = usable.filter((r) => r.arm === arm);

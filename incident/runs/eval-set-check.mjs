@@ -177,12 +177,23 @@ function tally(rows) {
     evidence_traceable: usable.filter((r) => r.evidence_verdict === 'traceable')
       .length,
     invalid_or_contaminated: started.filter((r) => !r.round_valid).length,
+    quality_pass: Object.fromEntries(
+      ['Q1', 'Q2', 'Q3', 'Q4'].map((q) => [
+        q,
+        usable.filter((r) => r.quality?.[q] === 'PASS').length,
+      ]),
+    ),
   };
 }
 const recomputed = tally(evalSet.queues?.v2?.rounds ?? []);
 const declared = evalSet.queues?.v2?.totals ?? {};
+/** 对象型汇总（如 quality_pass）要逐键比，不能用 `!==`（引用永远不等）。 */
+const same = (a, b) =>
+  a && b && typeof a === 'object' && typeof b === 'object'
+    ? JSON.stringify(a) === JSON.stringify(b)
+    : a === b;
 const totalMismatch = Object.entries(recomputed).filter(
-  ([k, v]) => declared[k] !== v,
+  ([k, v]) => !same(declared[k], v),
 );
 check(
   'G5 v2 汇总数由逐轮记录算出（不是手填的总数）',

@@ -267,6 +267,23 @@ console.log('② 负对照');
   );
 }
 
+{
+  // ②-k 对象型汇总（quality_pass）被改
+  // 这条量的是新加的逐键比较：正对照已证明「值正确时判绿」，
+  // 这里证明「值错一个键时判红」——两半都要有，只有一半等于没量。
+  const p = variant('fake-quality-pass', (c) => {
+    if (c.queues.v2.totals.quality_pass?.Q2 !== undefined) {
+      c.queues.v2.totals.quality_pass.Q2 += 1;
+    }
+  });
+  const r = runGate(p);
+  check(
+    '质量判据通过数被改 → 判红且报 G5',
+    r.code !== 0 && r.out.includes('G5'),
+    r.out.split('\n').slice(-4).join(' / '),
+  );
+}
+
 // ── ③ 近似正对照：只改表述，不改事实 ─────────────────────────────────────
 console.log('③ 近似正对照（只改表述 → 仍判绿）');
 {
