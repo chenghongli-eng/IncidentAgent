@@ -229,10 +229,18 @@ console.log('② 负对照');
 }
 
 {
-  // ②-i 轮次身份与产物对不上（把通道判据换成 clean）
+  // ②-i 轮次身份与产物对不上（把通道判据换成一个与产物不同的值）
+  // 注意：必须换成**与产物不同**的值——挑中本来就是 clean 的那轮再写 clean
+  // 等于没改，这条对照就白测了（负对照自己也可能量错东西）。
   const p = variant('fake-channel', (c) => {
-    const row = c.queues.v2.rounds.find((x) => x.channel_verdict);
+    const row = c.queues.v2.rounds.find(
+      (x) => x.channel_verdict && x.channel_verdict !== 'clean',
+    );
     if (row) row.channel_verdict = 'clean';
+    else {
+      const any = c.queues.v2.rounds.find((x) => x.channel_verdict);
+      if (any) any.channel_verdict = 'contaminated';
+    }
   });
   const r = runGate(p);
   check(

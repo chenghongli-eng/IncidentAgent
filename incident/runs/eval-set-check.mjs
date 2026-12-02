@@ -115,13 +115,28 @@ check(
 );
 
 // ── G4 逐轮一致：身份字段必须与产物重算一致 ──────────────────────────────
+/**
+ * 臂号：优先用打分器的 `fault_id`；打分器缺失的轮次从 manifest 的故障描述
+ * 开头取（"R1：运行时配置…" → "R1"）。取不到就 null——不许拿整句描述冒充臂号。
+ */
+function armOf(score, manifest) {
+  const fromScore = score?.fault_id;
+  if (typeof fromScore === 'string' && /^[A-Za-z]+\d+$/.test(fromScore)) {
+    return fromScore;
+  }
+  const head = String(manifest?.fault ?? '')
+    .split(/[：:]/)[0]
+    .trim();
+  return /^[A-Za-z]+\d+$/.test(head) ? head : null;
+}
+
 const mismatches = [];
 for (const row of evalSet.queues?.v2?.rounds ?? []) {
   const manifest = readJson(join(ROUNDS, `round-manifest-${row.stamp}.json`));
   const score = readJson(join(ROUNDS, `score-${row.stamp}.json`));
   const auditRow = auditRounds.get(row.stamp);
   const expect = {
-    arm: score?.fault_id ?? manifest?.fault ?? null,
+    arm: armOf(score, manifest),
     round_valid: manifest?.round_valid === true,
     channel_verdict: manifest?.channel_audit?.verdict ?? null,
     root_cause_hit: score?.root_cause_accuracy === 1,

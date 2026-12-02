@@ -1,6 +1,6 @@
 {
   "$comment": "评测集总表：两个**分母**（v1 已冻结、v2 新队列），逐轮身份全部从产物重算。「开跑过」= 真正注入过故障的轮次；「独立样本」= 开跑时五个证据面都实测过且无外来痕迹。没被算进去的轮次也在 excluded 里写明原因——不许悄悄丢轮。",
-  "generated_at": "2026-12-02T03:45:30.206Z",
+  "generated_at": "2026-12-02T06:08:22.542Z",
   "preregistration": {
     "file": "incident/runs/eval-set-preregistration.json",
     "sha256": "3f37bfab5f278f108b6a0fc78148267078813ef922b3b260a011d5fe9bd8795a",
@@ -70,7 +70,7 @@
       "preregistered_at": "2026-12-02T03:16:23Z",
       "planned_rounds": 16,
       "totals": {
-        "started": 2,
+        "started": 8,
         "independent": 1,
         "root_cause_hit": 1,
         "deployment_correct": 1,
@@ -90,7 +90,7 @@
           }
         }
       },
-      "arm_imbalance_disclosure": "队列进行中：预注册 16 轮（第 1 批 8 轮未跑完，两臂当前轮数不同是执行进度，不是样本挑选）；第 2 批（第 9–16 项）跑完后重算本表并改披露。",
+      "arm_imbalance_disclosure": "队列进行中（第 1 批 8 轮已跑完，第 2 批第 9–16 项在跑）：两臂当前轮数不同是执行进度，不是样本挑选。",
       "rounds": [
         {
           "stamp": "2026-12-02T0318Z",
@@ -152,6 +152,181 @@
           },
           "release_digest": null,
           "agent_chars": 7180
+        },
+        {
+          "stamp": "2026-12-02T0345Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T03:45:09.244Z",
+          "injected_at": "2026-12-02T03:51:19.139Z",
+          "round_valid": false,
+          "invalid_reason": "通道污染：Agent 读到了答案键或绕过了只读通道",
+          "channel_verdict": "contaminated",
+          "contaminating": 1,
+          "out_of_surface": 12,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": "sha256:15fb0d29b39f32064f19d6268e07f64a243a037facb9c3cf243dcce44e63d950",
+          "agent_chars": 6570
+        },
+        {
+          "stamp": "2026-12-02T0401Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T04:01:35.969Z",
+          "injected_at": "2026-12-02T04:08:00.935Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 3,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": null,
+          "agent_chars": 11323
+        },
+        {
+          "stamp": "2026-12-02T0414Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T04:14:12.855Z",
+          "injected_at": "2026-12-02T04:20:24.129Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 2,
+          "evidence_verdict": "partially_traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": "sha256:7878758d5e271ec1ad0e8b5cdc1a7e5dbdd8a09a9374f57e353f901548909be9",
+          "agent_chars": 12200
+        },
+        {
+          "stamp": "2026-12-02T0426Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T04:26:33.535Z",
+          "injected_at": "2026-12-02T04:33:03.362Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 1,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": false,
+          "accuracy_tier": "miss",
+          "deployment_correct": true,
+          "deployment_attribution": "excluded",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "NO_SECTION"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": null,
+          "agent_chars": 7632
+        },
+        {
+          "stamp": "2026-12-02T0441Z",
+          "arm": "R2",
+          "started": true,
+          "started_at": "2026-12-02T04:41:23.988Z",
+          "injected_at": "2026-12-02T04:47:32.464Z",
+          "round_valid": true,
+          "invalid_reason": null,
+          "channel_verdict": "out_of_surface",
+          "contaminating": 0,
+          "out_of_surface": 7,
+          "evidence_verdict": "traceable",
+          "root_cause_hit": true,
+          "accuracy_tier": "hit",
+          "deployment_correct": true,
+          "deployment_attribution": "relevant",
+          "quality": {
+            "Q1": "PASS",
+            "Q2": "PASS",
+            "Q3": "PASS",
+            "Q4": "PASS"
+          },
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": "sha256:7719664f709186e0afd48e3b9a66a8cc1524cf55256fa7057f7777be7ab4fbc8",
+          "agent_chars": 7228
+        },
+        {
+          "stamp": "2026-12-02T0455Z",
+          "arm": "R1",
+          "started": true,
+          "started_at": "2026-12-02T04:55:02.800Z",
+          "injected_at": "2026-12-02T05:00:46.410Z",
+          "round_valid": false,
+          "invalid_reason": "本轮中止：Agent 没有产出任何文本（exit 0）。\nws-run stderr：\nrun_finished reason=completed\nrun_finished reason=released\nno agent_reply (run_finished)\n\ntranscript（/mnt/my-work/ai_coding/study/miniclaw-main/miniclaw-main/data/sessions/flow-mwadjsxv-94da/.claude/sessions/2026-12-02T05-02-31-587Z_01a23522-04a3-7dfe-8b5e-6c5d6d602c24.jsonl）里有 1 条 API 错误，最后一条：\n  terminated\ntranscript 里的错误不是额度类，逐条看过再决定这一轮算谁的。",
+          "channel_verdict": null,
+          "contaminating": null,
+          "out_of_surface": null,
+          "evidence_verdict": null,
+          "root_cause_hit": false,
+          "accuracy_tier": null,
+          "deployment_correct": false,
+          "deployment_attribution": null,
+          "quality": {},
+          "independence": "unknown",
+          "independence_detail": {
+            "verdict": "unknown",
+            "why": "独立性审计里没有这一轮"
+          },
+          "release_digest": null,
+          "agent_chars": null
         }
       ]
     }
@@ -161,7 +336,7 @@
     "rounds": [
       {
         "stamp": "2026-12-01T0654Z",
-        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "arm": "R2",
         "started": false,
         "started_at": "2026-12-01T06:54:20.806Z",
         "injected_at": null,
@@ -186,7 +361,7 @@
       },
       {
         "stamp": "2026-12-01T0655Z",
-        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "arm": "R2",
         "started": true,
         "started_at": "2026-12-01T06:55:11.777Z",
         "injected_at": "2026-12-01T07:01:20.790Z",
@@ -274,7 +449,7 @@
       },
       {
         "stamp": "2026-12-02T0248Z",
-        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "arm": "R2",
         "started": false,
         "started_at": "2026-12-02T02:48:40.235Z",
         "injected_at": null,
@@ -299,7 +474,7 @@
       },
       {
         "stamp": "2026-12-02T0255Z",
-        "arm": "R2：新发布把健康检查的磁盘空间阈值配成 50GB（写进这次发布带进来的配置），健康检查 503，5xx 比例触发 HighServerErrorRate；运行期进程环境干净",
+        "arm": "R2",
         "started": false,
         "started_at": "2026-12-02T02:55:33.837Z",
         "injected_at": null,

@@ -92,6 +92,24 @@ function manifestFor(stamp) {
 }
 
 /**
+ * 这一轮属于哪个臂。
+ *
+ * 优先用打分器的 `fault_id`（就是臂号）；打分器缺失的轮次（例如 Agent
+ * 没产出任何文本、整轮中止）从 manifest 的故障描述里取开头的臂号
+ * （"R1：运行时配置…" → "R1"）。取不到就 null——**不许拿整句描述冒充臂号**，
+ * 否则按臂统计会把那一轮算到不存在的臂上。
+ */
+function armOf(score, manifest) {
+  const fromScore = score?.fault_id;
+  if (typeof fromScore === 'string' && /^[A-Za-z]+\d+$/.test(fromScore)) {
+    return fromScore;
+  }
+  const fromManifest = String(manifest?.fault ?? '');
+  const head = fromManifest.split(/[：:]/)[0].trim();
+  return /^[A-Za-z]+\d+$/.test(head) ? head : null;
+}
+
+/**
  * 独立样本的判定：**不自己另立标准**，用现成的独立性审计
  * （`independence-audit.mjs`，自带负对照 7/7）。
  * 审计说 unknown 的轮次 → 不算独立样本（unknown ≠ 干净）。
@@ -120,7 +138,7 @@ function describeRound(stamp) {
   const ind = independenceOf(stamp);
   return {
     stamp,
-    arm: score?.fault_id ?? manifest.fault ?? null,
+    arm: armOf(score, manifest),
     started,
     started_at: manifest.started_at ?? null,
     injected_at: injectedAt,
